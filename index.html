@@ -5,238 +5,434 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>KEIBA ALGO PRO</title>
   <style>
-    :root { --bg:#0f131a; --card:#18202c; --text:#eef2f7; --muted:#9fb0c3; --accent:#38bdf8; --ok:#22c55e; --warn:#f59e0b; }
-    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); padding:16px; }
-    .card { background:var(--card); border-radius:12px; padding:14px; margin-bottom:12px; }
-    h1 { font-size:1.15rem; margin:0 0 8px; }
-    h2 { font-size:1rem; margin:0 0 8px; color:var(--accent); }
-    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-    input, select, textarea, button { font:inherit; border-radius:8px; border:1px solid #2d3a4d; background:#0f131a; color:var(--text); padding:8px 10px; }
-    button { background:#1d4ed8; border-color:#3b82f6; cursor:pointer; font-weight:600; }
-    button.secondary { background:#243041; border-color:#3b4b63; }
-    textarea { width:100%; min-height:110px; box-sizing:border-box; }
-    table { width:100%; border-collapse:collapse; font-size:0.9rem; }
-    th, td { border-bottom:1px solid #283446; padding:6px; text-align:left; }
-    .status { font-size:0.85rem; color:var(--muted); margin-top:6px; }
-    .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    :root {
+      --bg: #070b14;
+      --panel: #0e1626;
+      --panel-2: #131f36;
+      --line: #233554;
+      --text: #eef4ff;
+      --muted: #8ea4c8;
+      --gold: #f5c451;
+      --cyan: #38bdf8;
+      --emerald: #22c55e;
+      --rose: #fb7185;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", sans-serif;
+      background: radial-gradient(circle at top, #13223d 0%, var(--bg) 55%);
+      color: var(--text);
+      padding: 12px;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    .hero {
+      background: linear-gradient(135deg, #101b33 0%, #0b1220 100%);
+      border: 1px solid rgba(245,196,81,0.35);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand { font-size: 1.2rem; font-weight: 800; letter-spacing: 0.04em; color: var(--gold); }
+    .badge {
+      font-size: 0.75rem; padding: 3px 9px; border-radius: 999px;
+      background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.4); color: var(--cyan);
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .panel-title {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 0.95rem; font-weight: 700; color: var(--gold); margin-bottom: 10px;
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    input, select, textarea, button {
+      font: inherit; border-radius: 10px; border: 1px solid var(--line);
+      background: var(--panel-2); color: var(--text); padding: 8px 10px;
+    }
+    button {
+      background: linear-gradient(180deg, #2563eb, #1d4ed8);
+      border-color: #60a5fa; font-weight: 700; cursor: pointer;
+    }
+    button.gold {
+      background: linear-gradient(180deg, #f5c451, #d99b16);
+      border-color: #fde68a; color: #09101d;
+    }
+    button.ghost { background: #0b1220; border-color: var(--line); color: var(--muted); }
+    textarea { width: 100%; min-height: 92px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+    .kpi {
+      background: #09101d; border: 1px solid var(--line); border-radius: 12px; padding: 10px;
+    }
+    .kpi .l { font-size: 0.75rem; color: var(--muted); }
+    .kpi .v { font-size: 1.05rem; font-weight: 800; margin-top: 2px; }
+    .bias-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .pill { font-size: 0.78rem; padding: 4px 8px; border-radius: 8px; background: #09101d; border: 1px solid var(--line); }
+    .mark {
+      display: inline-flex; width: 24px; height: 24px; align-items: center; justify-content: center;
+      border-radius: 7px; font-weight: 800; font-size: 0.85rem;
+    }
+    .m-hon { background: rgba(245,196,81,0.22); color: var(--gold); border: 1px solid var(--gold); }
+    .m-tai { background: rgba(56,189,248,0.2); color: var(--cyan); border: 1px solid var(--cyan); }
+    .m-tan { background: rgba(34,197,94,0.2); color: var(--emerald); border: 1px solid var(--emerald); }
+    .m-ana { background: rgba(251,113,133,0.18); color: var(--rose); border: 1px solid var(--rose); }
+    .horse-list { display: grid; gap: 8px; }
+    .horse-card {
+      background: #09101d; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
+      display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center;
+    }
+    .horse-meta { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .score-box { text-align: right; min-width: 74px; }
+    .score-num { font-size: 1.15rem; font-weight: 800; color: var(--gold); }
+    .mini-btn { padding: 4px 7px; font-size: 0.75rem; border-radius: 7px; }
+    .ticket-box {
+      background: #09101d; border: 1px dashed rgba(245,196,81,0.55); border-radius: 12px;
+      padding: 10px 12px; font-size: 0.9rem; line-height: 1.6;
+    }
+    .status { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; font-size: 0.82rem; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>KEIBA ALGO PRO（スマホ運用・JSON連携＋AI枠）</h1>
-    <div class="row">
-      <select id="raceSelect"></select>
-      <button id="reloadJsonBtn" class="secondary">JSON再読込</button>
-      <label class="row" style="font-size:0.9rem;">
-        軍資金(円):
-        <input id="budgetInput" type="number" step="100" min="100" value="1000" style="width:100px;" />
-      </label>
+  <div class="wrap">
+    <div class="hero">
+      <div class="hero-top">
+        <div class="brand">KEIBA ALGO PRO</div>
+        <span class="badge" id="biasBadge">バイアス判定中</span>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <select id="raceSelect" style="flex:1; min-width:200px;"></select>
+        <button id="reloadJsonBtn" class="ghost">JSON再読込</button>
+        <label class="row" style="font-size:0.85rem;">
+          軍資金(円)
+          <input id="budgetInput" type="number" step="100" min="500" value="1000" style="width:96px;" />
+        </label>
+        <select id="paceSelect">
+          <option value="auto">展開: 自動判定</option>
+          <option value="slow_front">単騎逃げスロー前残り</option>
+          <option value="middle">ミドルペース</option>
+          <option value="high_崩れ">ハイペース前崩れ</option>
+        </select>
+      </div>
+      <div id="jsonStatus" class="status">races.json 読込中...</div>
     </div>
-    <div id="jsonStatus" class="status">起動中...</div>
-  </div>
 
-  <div class="card">
-    <h2>AI API設定（ここにAPIキー／エンドポイントを入れる）</h2>
-    <div class="row" style="margin-bottom:8px;">
-      <input id="apiEndpointInput" type="url" style="flex:1; min-width:220px;"
-             placeholder="例: https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent" />
-      <input id="apiKeyInput" type="password" style="flex:1; min-width:180px;"
-             placeholder="APIキー（ブラウザのlocalStorageに保存）" />
-      <button id="saveApiBtn" class="secondary">保存</button>
-      <button id="runAiBtn">AI見解を生成</button>
+    <div class="panel">
+      <div class="panel-title">
+        <span>AI API設定（localStorage保存）</span>
+        <span class="status" style="margin:0;">GitHub Pages直結</span>
+      </div>
+      <div class="row">
+        <input id="apiEndpointInput" type="url" style="flex:1; min-width:220px;"
+               placeholder="Gemini / LLM エンドポイントURL" />
+        <input id="apiKeyInput" type="password" style="flex:1; min-width:170px;"
+               placeholder="APIキー" />
+        <button id="saveApiBtn" class="ghost">保存</button>
+        <button id="runAiBtn" class="gold">AI見解を生成</button>
+      </div>
+      <div id="aiOutput" class="mono" style="margin-top:8px; color:#cfe3ff;">未実行</div>
     </div>
-    <div id="aiOutput" class="mono" style="white-space:pre-wrap; font-size:0.85rem; color:#dbeafe;">未実行</div>
-  </div>
 
-  <div class="card">
-    <h2>出馬表＆基礎AIスコア</h2>
-    <table>
-      <thead>
-        <tr><th>枠</th><th>番</th><th>馬名</th><th>脚質</th><th>人気</th><th>オッズ</th><th>スコア</th></tr>
-      </thead>
-      <tbody id="horseTable"></tbody>
-    </table>
-  </div>
+    <div class="panel">
+      <div class="panel-title">
+        <span>AI推奨買い目＆資金配分</span>
+        <button id="copyTicketBtn" class="mini-btn ghost">買い目コピー</button>
+      </div>
+      <div id="ticketBox" class="ticket-box"></div>
+      <div class="kpi-grid" style="margin-top:10px;">
+        <div class="kpi"><div class="l">学習レース数</div><div class="v" id="statRaces">0</div></div>
+        <div class="kpi"><div class="l">累計投資</div><div class="v" id="statInvest">¥0</div></div>
+        <div class="kpi"><div class="l">累計払戻</div><div class="v" id="statReturn">¥0</div></div>
+        <div class="kpi"><div class="l">回収率</div><div class="v" id="statRoi">0%</div></div>
+      </div>
+      <div class="bias-bar" id="learningChips"></div>
+    </div>
 
-  <div class="card">
-    <h2>フォールバック：出馬表テキスト貼付（JSON未反映時）</h2>
-    <textarea id="pasteInput" placeholder="Yahoo!スポーツナビ等の出馬表テキストを貼り付け"></textarea>
-    <div class="row" style="margin-top:8px;">
-      <button id="parseBtn">貼付データから反映</button>
+    <div class="panel">
+      <div class="panel-title">
+        <span>出馬表・印・パドック診断</span>
+        <div class="row">
+          <button id="sortScoreBtn" class="mini-btn ghost">指数順</button>
+          <button id="sortNumBtn" class="mini-btn ghost">馬番順</button>
+        </div>
+      </div>
+      <div id="horseList" class="horse-list"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title"><span>結果記録（学習バイアス反映）</span></div>
+      <div class="row">
+        <input id="res1" type="number" placeholder="1着馬番" style="width:92px;" />
+        <input id="res2" type="number" placeholder="2着馬番" style="width:92px;" />
+        <input id="res3" type="number" placeholder="3着馬番" style="width:92px;" />
+        <input id="resPayout" type="number" step="10" placeholder="払戻(円)" style="width:110px;" />
+        <button id="saveResultBtn" class="gold">結果保存＆学習</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title"><span>フォールバック：出馬表テキスト貼付</span></div>
+      <textarea id="pasteInput" placeholder="枠 番 馬名 脚質 人気 オッズ（1行1頭）を貼り付け"></textarea>
+      <div class="row" style="margin-top:8px;">
+        <button id="parseBtn" class="ghost">貼付データから反映</button>
+      </div>
     </div>
   </div>
 
 <script>
-const STORAGE_KEY = "keiba_algo_pro_state_v1";
+const STORAGE_KEY = "keiba_algo_pro_v2";
 const state = {
   races: [],
   currentRaceId: null,
   budget: 1000,
+  paceMode: "auto",
+  sortMode: "score",
   apiEndpoint: "",
-  apiKey: ""
+  apiKey: "",
+  paddock: {},
+  logs: []
 };
 
-function loadSavedState() {
+function loadSaved() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return;
-    const saved = JSON.parse(raw);
-    state.budget = Number(saved.budget) || 1000;
-    state.apiEndpoint = saved.apiEndpoint || "";
-    state.apiKey = saved.apiKey || "";
+    const s = JSON.parse(raw);
+    state.budget = Number(s.budget) || 1000;
+    state.paceMode = s.paceMode || "auto";
+    state.apiEndpoint = s.apiEndpoint || "";
+    state.apiKey = s.apiKey || "";
+    state.paddock = s.paddock || {};
+    state.logs = Array.isArray(s.logs) ? s.logs : [];
   } catch (_) {}
-  document.getElementById("budgetInput").value = state.budget;
-  document.getElementById("apiEndpointInput").value = state.apiEndpoint;
-  document.getElementById("apiKeyInput").value = state.apiKey;
+  budgetInput.value = state.budget;
+  paceSelect.value = state.paceMode;
+  apiEndpointInput.value = state.apiEndpoint;
+  apiKeyInput.value = state.apiKey;
 }
 
-function saveState() {
-  state.budget = Number(document.getElementById("budgetInput").value) || 1000;
-  state.apiEndpoint = document.getElementById("apiEndpointInput").value.trim();
-  state.apiKey = document.getElementById("apiKeyInput").value.trim();
+function saveSaved() {
+  state.budget = Number(budgetInput.value) || 1000;
+  state.paceMode = paceSelect.value;
+  state.apiEndpoint = apiEndpointInput.value.trim();
+  state.apiKey = apiKeyInput.value.trim();
   localStorage.setItem(STORAGE_KEY, JSON.stringify({
     budget: state.budget,
+    paceMode: state.paceMode,
     apiEndpoint: state.apiEndpoint,
-    apiKey: state.apiKey
+    apiKey: state.apiKey,
+    paddock: state.paddock,
+    logs: state.logs
   }));
 }
 
-function calcScore(horse, race) {
-  let score = 50;
-  const odds = Number(horse.odds) || 10;
-  score += Math.max(0, 25 - odds * 2);
-  if (race.surface === "ダート" && (race.trackCond === "重" || race.trackCond === "不良")) {
-    if (horse.style === "逃げ" || horse.style === "先行") score += 12;
+function getStyleBonus(style, race) {
+  const isHeavy = race.trackCond === "重" || race.trackCond === "不良";
+  const pace = state.paceMode === "auto"
+    ? (isHeavy ? "slow_front" : "middle")
+    : state.paceMode;
+  if (pace === "slow_front") {
+    if (style === "逃げ") return isHeavy ? 18 : 10;
+    if (style === "先行") return isHeavy ? 12 : 6;
+    if (style === "差し") return isHeavy ? -6 : 0;
   }
-  if (Number(horse.weightDiff) > 0) score += 2;
+  if (pace === "high_崩れ") {
+    if (style === "差し" || style === "追込") return 10;
+    if (style === "逃げ") return -8;
+  }
+  return style === "先行" ? 4 : 0;
+}
+
+function calcScore(h, race) {
+  let score = 55;
+  const odds = Number(h.odds) || 10;
+  score += Math.max(0, 26 - odds * 2.1);
+  score += getStyleBonus(h.style, race);
+  if (Number(h.weightDiff) <= -8) score -= 8;
+  if (Number(h.weightDiff) >= 4) score += 2;
+  const key = `${race.id}_${h.num}`;
+  score += (state.paddock[key] || 0) * 4;
   return Math.round(score);
 }
 
-function renderRace() {
-  const select = document.getElementById("raceSelect");
-  select.innerHTML = "";
+function renderAll() {
+  const race = state.races.find(r => r.id === state.currentRaceId) || state.races[0];
+  raceSelect.innerHTML = "";
   for (const r of state.races) {
     const opt = document.createElement("option");
     opt.value = r.id;
     opt.textContent = `${r.venue} ${r.raceNum}（${r.surface}${r.distance}m / ${r.trackCond}）`;
-    if (r.id === state.currentRaceId) opt.selected = true;
-    select.appendChild(opt);
+    if (race && r.id === race.id) opt.selected = true;
+    raceSelect.appendChild(opt);
   }
 
-  const race = state.races.find(r => r.id === state.currentRaceId) || state.races[0];
-  const tbody = document.getElementById("horseTable");
-  tbody.innerHTML = "";
   if (!race) return;
+  const isHeavy = race.trackCond === "重" || race.trackCond === "不良";
+  const paceLabel = state.paceMode === "auto"
+    ? (isHeavy ? "重馬場・前残りバイアス強化" : "標準バイアス")
+    : paceSelect.options[paceSelect.selectedIndex].text;
+  biasBadge.textContent = paceLabel;
 
-  for (const h of (race.horses || [])) {
-    if (h.cancelled) continue;
-    const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td>${h.gate ?? "-"}</td>
-      <td>${h.num ?? "-"}</td>
-      <td>${h.name}</td>
-      <td>${h.style ?? "-"}</td>
-      <td>${h.pop ?? "-"}</td>
-      <td>${h.odds ?? "-"}</td>
-      <td><strong>${calcScore(h, race)}</strong></td>
+  const active = (race.horses || []).filter(h => !h.cancelled).map(h => ({
+    ...h,
+    score: calcScore(h, race)
+  }));
+  const ranked = [...active].sort((a, b) => b.score - a.score);
+  const marks = ["◎", "○", "▲", "☆"];
+  const markCls = ["m-hon", "m-tai", "m-tan", "m-ana"];
+  const markMap = new Map();
+  ranked.slice(0, 4).forEach((h, i) => markMap.set(h.num, { mark: marks[i], cls: markCls[i] }));
+
+  const list = [...active].sort((a, b) =>
+    state.sortMode === "num" ? Number(a.num) - Number(b.num) : b.score - a.score
+  );
+
+  horseList.innerHTML = "";
+  for (const h of list) {
+    const m = markMap.get(h.num);
+    const pKey = `${race.id}_${h.num}`;
+    const pVal = state.paddock[pKey] || 0;
+    const div = document.createElement("div");
+    div.className = "horse-card";
+    div.innerHTML = `
+      <div>${m ? `<span class="mark ${m.cls}">${m.mark}</span>` : `<span class="pill">${h.num}</span>`}</div>
+      <div>
+        <strong>${h.num}番 ${h.name}</strong>
+        <div class="horse-meta">${h.gate}枠 / ${h.style || "-"} / ${h.pop || "-"}人気 / ${h.odds || "-"}倍 / 馬体${h.weightDiff >= 0 ? "+" : ""}${h.weightDiff ?? 0}</div>
+      </div>
+      <div class="score-box">
+        <div class="score-num">${h.score}</div>
+        <div class="row" style="justify-content:flex-end; margin-top:4px;">
+          <button class="mini-btn ghost" data-paddock="${h.num}" title="パドック加点">PD ${pVal >= 0 ? "+" : ""}${pVal}</button>
+        </div>
+      </div>
     `;
-    tbody.appendChild(tr);
+    horseList.appendChild(div);
   }
+
+  horseList.querySelectorAll("[data-paddock]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const num = btn.getAttribute("data-paddock");
+      const k = `${race.id}_${num}`;
+      const cur = state.paddock[k] || 0;
+      state.paddock[k] = cur >= 2 ? -1 : cur + 1;
+      saveSaved();
+      renderAll();
+    });
+  });
+
+  const top = ranked.map(h => h.num);
+  const budget = Math.max(500, Math.floor((Number(state.budget) || 1000) / 100) * 100);
+  const unit = Math.max(100, Math.floor((budget * 0.8) / 3 / 100) * 100);
+  const rest = Math.max(100, budget - unit * 3);
+  const pairs = top.length >= 3 ? `${top[0]}-${top[1]}, ${top[0]}-${top[2]}, ${top[1]}-${top[2]}` : "出走馬不足";
+  const trio = top.length >= 3 ? `${top[0]}-${top[1]}-${top[2]}` : "-";
+  ticketBox.innerHTML = `
+    <div><strong>馬連3点</strong>（各${unit}円 / 計${unit * 3}円）：${pairs}</div>
+    <div><strong>3連複1点</strong>（${rest}円）：${trio}</div>
+  `;
+
+  const invest = state.logs.reduce((a, b) => a + (Number(b.invest) || 0), 0);
+  const ret = state.logs.reduce((a, b) => a + (Number(b.payout) || 0), 0);
+  statRaces.textContent = String(state.logs.length);
+  statInvest.textContent = `¥${invest.toLocaleString()}`;
+  statReturn.textContent = `¥${ret.toLocaleString()}`;
+  statRoi.textContent = invest ? `${Math.round((ret / invest) * 100)}%` : "0%";
+  learningChips.innerHTML = state.logs.slice(-4).map(l =>
+    `<span class="pill">${l.venue}${l.raceNum}: ${l.top3.join("-")} (¥${l.payout})</span>`
+  ).join("");
 }
 
 async function fetchRacesJson() {
-  const status = document.getElementById("jsonStatus");
   try {
     const res = await fetch("./races.json", { cache: "no-store" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     state.races = Array.isArray(data.races) ? data.races : [];
     state.currentRaceId = state.races[0]?.id || null;
-    status.textContent = `races.json 読込完了（${state.races.length}レース / 更新: ${data.updatedAt || "不明"}）`;
-    renderRace();
+    jsonStatus.textContent = `races.json 読込完了（${state.races.length}レース / 更新: ${data.updatedAt || "不明"}）`;
+    renderAll();
   } catch (err) {
-    status.textContent = `races.json 未読込（Live Server/GitHub Pagesで確認・貼付フォールバック可）: ${err.message}`;
+    jsonStatus.textContent = `races.json 未読込（貼付フォールバック利用可）: ${err.message}`;
   }
 }
 
 function parsePasteFallback() {
-  const text = document.getElementById("pasteInput").value.trim();
-  if (!text) return;
-  const lines = text.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const lines = pasteInput.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  if (!lines.length) return;
   const horses = lines.map((line, i) => {
-    const parts = line.split(/[\t\s]+/);
+    const p = line.split(/[\t\s]+/);
     return {
-      gate: parts[0] || "-",
-      num: parts[1] || String(i + 1),
-      name: parts[2] || line,
-      style: "先行",
-      pop: "-",
-      odds: 10,
-      weightDiff: 0
+      gate: p[0] || "-", num: p[1] || String(i + 1), name: p[2] || line,
+      style: p[3] || "先行", pop: p[4] || "-", odds: Number(p[5]) || 10, weightDiff: 0
     };
   });
-  const customRace = {
-    id: "paste_" + Date.now(),
-    venue: "手入力",
-    raceNum: "貼付",
-    surface: "ダート",
-    distance: 1400,
-    trackCond: "良",
-    horses
-  };
-  state.races.unshift(customRace);
-  state.currentRaceId = customRace.id;
-  renderRace();
+  const r = { id: "paste_" + Date.now(), venue: "手入力", raceNum: "貼付", surface: "ダート", distance: 1400, trackCond: "重", horses };
+  state.races.unshift(r);
+  state.currentRaceId = r.id;
+  renderAll();
 }
 
 async function runAiAnalysis() {
-  saveState();
-  const out = document.getElementById("aiOutput");
+  saveSaved();
   const race = state.races.find(r => r.id === state.currentRaceId);
-  if (!race) { out.textContent = "レースデータがありません。"; return; }
-  if (!state.apiEndpoint || !state.apiKey) {
-    out.textContent = "APIエンドポイントとAPIキーを入力して「保存」してください。";
+  if (!race || !state.apiEndpoint || !state.apiKey) {
+    aiOutput.textContent = "APIエンドポイントとAPIキーを入力して「保存」してください。";
     return;
   }
-
+  aiOutput.textContent = "AI見解を生成中...";
   const prompt = [
-    `軍資金: ${state.budget}円（100円単位）`,
-    `レース: ${race.venue} ${race.raceNum} ${race.surface}${race.distance}m 馬場:${race.trackCond}`,
-    "出走馬:",
-    ...(race.horses || []).map(h => `- ${h.num}番 ${h.name} (脚質:${h.style}, 人気:${h.pop}, オッズ:${h.odds})`),
-    "展開と予算内での推奨買い目案を短くまとめてください。"
+    `レース: ${race.venue} ${race.raceNum} ${race.surface}${race.distance}m（${race.trackCond}）`,
+    `軍資金: ${state.budget}円 / 展開: ${state.paceMode}`,
+    ...(race.horses || []).map(h => `${h.num}番 ${h.name} (${h.style}, ${h.pop}人気, ${h.odds}倍)`),
+    "印・展開・買い目コメントを簡潔に出力してください。"
   ].join("\n");
-
-  out.textContent = "AIに問い合わせ中...";
   try {
-    // 例: Gemini API 形式（他社APIを使う場合は body / ヘッダーを差し替え）
     const url = `${state.apiEndpoint}?key=${encodeURIComponent(state.apiKey)}`;
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }]
-      })
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
     });
     const json = await res.json();
-    const text = json?.candidates?.[0]?.content?.parts?.[0]?.text || JSON.stringify(json, null, 2);
-    out.textContent = text;
+    aiOutput.textContent = json?.candidates?.[0]?.content?.parts?.[0]?.text || JSON.stringify(json, null, 2);
   } catch (err) {
-    out.textContent = `AI呼び出しエラー: ${err.message}`;
+    aiOutput.textContent = `AI呼び出しエラー: ${err.message}`;
   }
 }
 
-document.getElementById("raceSelect").addEventListener("change", e => {
-  state.currentRaceId = e.target.value;
-  renderRace();
+raceSelect.addEventListener("change", e => { state.currentRaceId = e.target.value; renderAll(); });
+reloadJsonBtn.addEventListener("click", fetchRacesJson);
+budgetInput.addEventListener("change", () => { saveSaved(); renderAll(); });
+paceSelect.addEventListener("change", () => { saveSaved(); renderAll(); });
+saveApiBtn.addEventListener("click", () => { saveSaved(); alert("保存しました"); });
+runAiBtn.addEventListener("click", runAiAnalysis);
+sortScoreBtn.addEventListener("click", () => { state.sortMode = "score"; renderAll(); });
+sortNumBtn.addEventListener("click", () => { state.sortMode = "num"; renderAll(); });
+parseBtn.addEventListener("click", parsePasteFallback);
+copyTicketBtn.addEventListener("click", () => navigator.clipboard?.writeText(ticketBox.innerText));
+saveResultBtn.addEventListener("click", () => {
+  const race = state.races.find(r => r.id === state.currentRaceId);
+  if (!race) return;
+  state.logs.push({
+    venue: race.venue,
+    raceNum: race.raceNum,
+    top3: [res1.value, res2.value, res3.value].filter(Boolean),
+    invest: Number(state.budget) || 1000,
+    payout: Number(resPayout.value) || 0
+  });
+  saveSaved();
+  renderAll();
 });
-document.getElementById("reloadJsonBtn").addEventListener("click", fetchRacesJson);
-document.getElementById("saveApiBtn").addEventListener("click", () => { saveState(); alert("保存しました"); });
-document.getElementById("budgetInput").addEventListener("change", saveState);
-document.getElementById("parseBtn").addEventListener("click", parsePasteFallback);
-document.getElementById("runAiBtn").addEventListener("click", runAiAnalysis);
 
-loadSavedState();
+loadSaved();
 fetchRacesJson();
 </script>
 </body>
