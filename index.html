@@ -6,33 +6,21 @@
   <title>KEIBA ALGO PRO</title>
   <style>
     :root {
-      --bg: #070b14;
-      --panel: #0e1626;
-      --panel-2: #131f36;
-      --line: #233554;
-      --text: #eef4ff;
-      --muted: #8ea4c8;
-      --gold: #f5c451;
-      --cyan: #38bdf8;
-      --emerald: #22c55e;
-      --rose: #fb7185;
+      --bg: #070b14; --panel: #0e1626; --panel-2: #131f36; --line: #233554;
+      --text: #eef4ff; --muted: #8ea4c8; --gold: #f5c451; --cyan: #38bdf8;
+      --emerald: #22c55e; --rose: #fb7185;
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", sans-serif;
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", sans-serif;
       background: radial-gradient(circle at top, #13223d 0%, var(--bg) 55%);
-      color: var(--text);
-      padding: 12px;
+      color: var(--text); padding: 12px;
     }
-    .wrap { max-width: 960px; margin: 0 auto; }
+    .wrap { max-width: 980px; margin: 0 auto; }
     .hero {
       background: linear-gradient(135deg, #101b33 0%, #0b1220 100%);
-      border: 1px solid rgba(245,196,81,0.35);
-      border-radius: 16px;
-      padding: 12px 16px;
-      margin-bottom: 10px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+      border: 1px solid rgba(245,196,81,0.35); border-radius: 16px;
+      padding: 12px 16px; margin-bottom: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.45);
     }
     .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .brand { font-size: 1.2rem; font-weight: 800; letter-spacing: 0.04em; color: var(--gold); }
@@ -40,9 +28,7 @@
       font-size: 0.75rem; padding: 3px 9px; border-radius: 999px;
       background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.4); color: var(--cyan);
     }
-    .screen-tabs {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px;
-    }
+    .screen-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
     @media (max-width: 640px) { .screen-tabs { grid-template-columns: repeat(2, 1fr); } }
     .screen-tabs button {
       padding: 10px 6px; border-radius: 12px; font-size: 0.84rem;
@@ -54,9 +40,7 @@
     }
     .screen { display: none; }
     .screen.active { display: grid; gap: 12px; }
-    .panel {
-      background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px;
-    }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
     .panel-title {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
       font-size: 0.95rem; font-weight: 700; color: var(--gold); margin-bottom: 10px;
@@ -66,24 +50,17 @@
       font: inherit; border-radius: 10px; border: 1px solid var(--line);
       background: var(--panel-2); color: var(--text); padding: 8px 10px;
     }
-    button {
-      background: linear-gradient(180deg, #2563eb, #1d4ed8);
-      border-color: #60a5fa; font-weight: 700; cursor: pointer;
-    }
-    button.gold {
-      background: linear-gradient(180deg, #f5c451, #d99b16);
-      border-color: #fde68a; color: #09101d;
-    }
+    button { background: linear-gradient(180deg, #2563eb, #1d4ed8); border-color: #60a5fa; font-weight: 700; cursor: pointer; }
+    button.gold { background: linear-gradient(180deg, #f5c451, #d99b16); border-color: #fde68a; color: #09101d; }
     button.ghost { background: #0b1220; border-color: var(--line); color: var(--muted); }
     button.chip.active { background: rgba(56,189,248,0.22); border-color: var(--cyan); color: #fff; }
-    textarea { width: 100%; min-height: 84px; }
+    textarea { width: 100%; min-height: 82px; }
     .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     @media (max-width: 520px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
     .kpi { background: #09101d; border: 1px solid var(--line); border-radius: 12px; padding: 9px; }
     .kpi .l { font-size: 0.72rem; color: var(--muted); }
     .kpi .v { font-size: 1rem; font-weight: 800; margin-top: 2px; }
-    .bias-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-    .pill { font-size: 0.76rem; padding: 3px 8px; border-radius: 8px; background: #09101d; border: 1px solid var(--line); }
+    .pill { font-size: 0.75rem; padding: 3px 8px; border-radius: 8px; background: #09101d; border: 1px solid var(--line); display: inline-block; margin: 2px; }
     .mark {
       display: inline-flex; width: 24px; height: 24px; align-items: center; justify-content: center;
       border-radius: 7px; font-weight: 800; font-size: 0.85rem;
@@ -98,7 +75,7 @@
       display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center;
     }
     .horse-meta { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
-    .score-box { text-align: right; min-width: 74px; }
+    .score-box { text-align: right; min-width: 76px; }
     .score-num { font-size: 1.1rem; font-weight: 800; color: var(--gold); }
     .mini-btn { padding: 4px 7px; font-size: 0.74rem; border-radius: 7px; }
     .ticket-box {
@@ -107,14 +84,13 @@
     }
     .formation-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     @media (max-width: 700px) { .formation-grid { grid-template-columns: repeat(2, 1fr); } }
-    .lane {
-      background: #09101d; border: 1px solid var(--line); border-radius: 12px; padding: 8px; min-height: 120px;
-    }
+    .lane { background: #09101d; border: 1px solid var(--line); border-radius: 12px; padding: 8px; min-height: 120px; }
     .lane-title { font-size: 0.8rem; font-weight: 700; color: var(--cyan); margin-bottom: 6px; }
     .lane-chip {
       display: block; width: 100%; text-align: left; margin-bottom: 6px; padding: 6px 8px;
       border-radius: 8px; background: #131f36; border: 1px solid #2a3e63; font-size: 0.8rem;
     }
+    .history-item { background: #09101d; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 0.82rem; margin-bottom: 6px; }
     .status { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; font-size: 0.84rem; }
   </style>
@@ -130,10 +106,14 @@
         <select id="raceSelect" style="flex:1; min-width:200px;"></select>
         <button id="reloadJsonBtn" class="ghost">JSON再読込</button>
         <select id="paceSelect">
-          <option value="auto">展開: 自動判定</option>
-          <option value="slow_front">単騎逃げスロー前残り</option>
-          <option value="middle">ミドルペース</option>
-          <option value="high_崩れ">ハイペース前崩れ</option>
+          <option value="auto">🤖 AI自動判定</option>
+          <option value="slow_front">🐢 単騎逃げ・超スロー前残り</option>
+          <option value="middle_pace">🐎 2頭並走・ミドル平均ペース</option>
+          <option value="high_collapse">🔥 先行激化・ハイペース前崩れ</option>
+          <option value="outer_stretch">🌊 外差し・馬場荒れ外伸び</option>
+          <option value="inner_save">🧱 内枠ロスなし立ち回り戦</option>
+          <option value="heavy_speed">⚡ 重・不良高速前残り(時計速)</option>
+          <option value="chaos_upset">🌀 混戦・波乱含み(1人気死角)</option>
         </select>
       </div>
       <div id="jsonStatus" class="status">races.json 読込中...</div>
@@ -142,7 +122,7 @@
     <div class="screen-tabs">
       <button id="goScreen1" class="active">① 出馬表・印</button>
       <button id="goScreen2">② 買い目・AI</button>
-      <button id="goScreen3">③ 結果・学習</button>
+      <button id="goScreen3">③ タイム・学習</button>
       <button id="goScreen4">④ 隊列マップ</button>
     </div>
 
@@ -150,7 +130,7 @@
     <section class="screen active" id="screen1">
       <div class="panel">
         <div class="panel-title">
-          <span>出馬表・印・パドック診断</span>
+          <span>出馬表・印・パドック加点</span>
           <div class="row">
             <button id="sortScoreBtn" class="mini-btn ghost">指数順</button>
             <button id="sortNumBtn" class="mini-btn ghost">馬番順</button>
@@ -198,34 +178,50 @@
           <button id="runAiBtn" class="gold mini-btn">AI見解を生成</button>
         </div>
         <div class="row">
-          <input id="apiEndpointInput" type="url" style="flex:1; min-width:200px;"
-                 placeholder="Gemini / LLM エンドポイントURL" />
-          <input id="apiKeyInput" type="password" style="flex:1; min-width:150px;"
-                 placeholder="APIキー" />
+          <input id="apiEndpointInput" type="url" style="flex:1; min-width:200px;" placeholder="Gemini / LLM エンドポイントURL" />
+          <input id="apiKeyInput" type="password" style="flex:1; min-width:150px;" placeholder="APIキー" />
           <button id="saveApiBtn" class="ghost mini-btn">保存</button>
         </div>
         <div id="aiOutput" class="mono" style="margin-top:10px; color:#cfe3ff; min-height:80px;">未実行</div>
       </div>
     </section>
 
-    <!-- 画面③ -->
+    <!-- 画面③：タイム保存＆前JSON互換学習DB -->
     <section class="screen" id="screen3">
       <div class="panel">
-        <div class="panel-title"><span>結果記録＆学習バイアス</span></div>
-        <div class="row" style="margin-bottom:10px;">
-          <input id="res1" type="number" placeholder="1着" style="width:74px;" />
-          <input id="res2" type="number" placeholder="2着" style="width:74px;" />
-          <input id="res3" type="number" placeholder="3着" style="width:74px;" />
+        <div class="panel-title"><span>レース結果・走破タイム保存（次走学習）</span></div>
+        <div class="row" style="margin-bottom:8px;">
+          <input id="resTime" type="text" placeholder="タイム (例: 1:34.2 / 55.0)" style="width:170px;" />
+          <input id="res1" type="number" placeholder="1着馬番" style="width:88px;" />
+          <input id="res2" type="number" placeholder="2着馬番" style="width:88px;" />
+          <input id="res3" type="number" placeholder="3着馬番" style="width:88px;" />
           <input id="resPayout" type="number" step="10" placeholder="払戻(円)" style="width:104px;" />
-          <button id="saveResultBtn" class="gold mini-btn">保存＆学習</button>
         </div>
+        <div class="row" style="margin-bottom:10px;">
+          <input id="resNote" type="text" placeholder="メモ（例: 福島は先行激化ハイペース前崩れ、外枠有利）" style="flex:1; min-width:220px;" />
+          <button id="saveResultBtn" class="gold mini-btn">タイム保存＆学習</button>
+        </div>
+
         <div class="kpi-grid">
           <div class="kpi"><div class="l">学習レース</div><div class="v" id="statRaces">0</div></div>
+          <div class="kpi"><div class="l">基準タイム差</div><div class="v" id="statTimeDelta">-</div></div>
           <div class="kpi"><div class="l">累計投資</div><div class="v" id="statInvest">¥0</div></div>
-          <div class="kpi"><div class="l">累計払戻</div><div class="v" id="statReturn">¥0</div></div>
           <div class="kpi"><div class="l">回収率</div><div class="v" id="statRoi">0%</div></div>
         </div>
-        <div class="bias-bar" id="learningChips"></div>
+        <div id="learnedBiasSummary" class="status" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>前JSON取込 / バックアップ</span>
+          <div class="row">
+            <label class="mini-btn ghost" style="cursor:pointer;">
+              JSON取込 <input id="importJsonFile" type="file" accept=".json" style="display:none;" />
+            </label>
+            <button id="exportJsonBtn" class="mini-btn ghost">JSON書出</button>
+          </div>
+        </div>
+        <div id="historyList"></div>
       </div>
     </section>
 
@@ -242,15 +238,27 @@
   </div>
 
 <script>
-const STORAGE_KEY = "keiba_algo_pro_v4";
+const STORAGE_KEY = "keiba_algo_pro_v5";
 const BUDGET_PRESETS = [500, 1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000];
 const STYLES = ["逃げ", "先行", "差し", "追込"];
 
 const state = {
   races: [], currentRaceId: null, budget: 1000, ticketStyle: "balanced",
   paceMode: "auto", sortMode: "score", screen: 1, apiEndpoint: "", apiKey: "",
-  paddock: {}, logs: []
+  paddock: {}, userHistory: [], allHistory: [], totalInvest: 0, totalReturn: 0
 };
+
+function parseTimeToSec(t) {
+  if (!t) return null;
+  const s = String(t).trim();
+  if (s.includes(":")) {
+    const [m, sec] = s.split(":");
+    const v = Number(m) * 60 + Number(sec);
+    return Number.isFinite(v) ? v : null;
+  }
+  const v = Number(s);
+  return Number.isFinite(v) ? v : null;
+}
 
 function loadSaved() {
   try {
@@ -261,7 +269,10 @@ function loadSaved() {
     state.apiEndpoint = s.apiEndpoint || "";
     state.apiKey = s.apiKey || "";
     state.paddock = s.paddock || {};
-    state.logs = Array.isArray(s.logs) ? s.logs : [];
+    state.userHistory = Array.isArray(s.userHistory) ? s.userHistory : [];
+    state.allHistory = Array.isArray(s.allHistory) ? s.allHistory : [...state.userHistory];
+    state.totalInvest = Number(s.totalInvest) || 0;
+    state.totalReturn = Number(s.totalReturn) || 0;
   } catch (_) {}
   budgetInput.value = state.budget;
   ticketStyleSelect.value = state.ticketStyle;
@@ -279,7 +290,8 @@ function saveSaved() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify({
     budget: state.budget, ticketStyle: state.ticketStyle, paceMode: state.paceMode,
     apiEndpoint: state.apiEndpoint, apiKey: state.apiKey,
-    paddock: state.paddock, logs: state.logs
+    paddock: state.paddock, userHistory: state.userHistory, allHistory: state.allHistory,
+    totalInvest: state.totalInvest, totalReturn: state.totalReturn
   }));
 }
 
@@ -291,6 +303,78 @@ function switchScreen(num) {
   });
 }
 
+function computeConditionBias(race) {
+  const hist = state.allHistory.filter(h =>
+    h.venue === race.venue && h.surface === race.surface && String(h.distance) === String(race.distance)
+  );
+  const styleCount = { 逃げ: 0, 先行: 0, 差し: 0, 追込: 0 };
+  const times = [];
+  for (const h of hist) {
+    const sec = parseTimeToSec(h.timeSec);
+    if (sec) times.push(sec);
+    for (const t of (h.top3 || [])) {
+      if (t.style && styleCount[t.style] !== undefined) styleCount[t.style] += 1;
+    }
+  }
+  const avgSec = times.length ? times.reduce((a, b) => a + b, 0) / times.length : null;
+  const totalStyle = Object.values(styleCount).reduce((a, b) => a + b, 0) || 1;
+  const styleBonus = {};
+  for (const st of STYLES) {
+    styleBonus[st] = Math.round(((styleCount[st] / totalStyle) - 0.25) * 40);
+  }
+  return { count: hist.length, avgSec, styleBonus };
+}
+
+function calcScore(h, race, bias) {
+  let score = 55;
+  const odds = Number(h.odds) || 10;
+  score += Math.max(0, 26 - odds * 2.1);
+
+  const isHeavy = race.trackCond === "重" || race.trackCond === "不良";
+  const pace = state.paceMode === "auto" ? (isHeavy ? "heavy_speed" : "middle_pace") : state.paceMode;
+  if (pace === "slow_front" || pace === "heavy_speed") {
+    if (h.style === "逃げ") score += 16;
+    if (h.style === "先行") score += 12;
+    if (h.style === "差し") score -= 8;
+    if (h.style === "追込") score -= 14;
+  } else if (pace === "high_collapse" || pace === "outer_stretch") {
+    if (h.style === "差し" || h.style === "追込") score += 11;
+    if (h.style === "逃げ") score -= 10;
+  }
+
+  score += (bias.styleBonus[h.style] || 0) * 0.5;
+  if (Number(h.weightDiff) <= -8) score -= 8;
+  if (Number(h.weightDiff) >= 4) score += 2;
+  score += (state.paddock[`${race.id}_${h.horseNo ?? h.num}`] || 0) * 4;
+  return Math.round(score * 10) / 10;
+}
+
+function buildTickets(ranked, budget, style) {
+  const b = Math.max(500, Math.floor(budget / 100) * 100);
+  const top = ranked.map(h => h.horseNo ?? h.num);
+  if (top.length < 3) return "出走馬不足（3頭以上必要）";
+  const [a, bH, c, d, e] = top;
+  const round100 = x => Math.max(100, Math.floor(x / 100) * 100);
+  if (style === "anti_trigami") {
+    const main = round100(b * 0.5);
+    const sub = round100((b - main) / 2);
+    return `<div><strong>【トリガミ防止】</strong>本線 馬連 ${a}-${bH}：<strong>${main}円</strong> / 押さえ ${a}-${c}, ${bH}-${c}：各${sub}円</div>`;
+  }
+  if (style === "wide_net") {
+    const wides = [`${a}-${bH}`, `${a}-${c}`, `${a}-${d ?? bH}`, `${bH}-${c}`, `${c}-${d ?? e ?? bH}`];
+    const each = round100(b / wides.length);
+    return `<div><strong>【ワイド広め】</strong>${wides.length}点（各${each}円）：${wides.join(" / ")}</div>`;
+  }
+  if (style === "trio_upside") {
+    const dNum = d ?? c;
+    const u = round100(b / 4);
+    return `<div><strong>【3連系狙い】</strong>3連複 ${a}-${bH},${c},${dNum}（3点×${u}円） / 3連単 ${a}→${bH}→${c}（残額）</div>`;
+  }
+  const u = round100((b * 0.7) / 3);
+  const rem = Math.max(100, b - u * 3);
+  return `<div><strong>【バランス型】</strong>馬連3点（各${u}円）：${a}-${bH}, ${a}-${c}, ${bH}-${c} / 3連複1点（${rem}円）：${a}-${bH}-${c}</div>`;
+}
+
 function renderBudgetChips() {
   budgetChips.innerHTML = "";
   for (const amt of BUDGET_PRESETS) {
@@ -298,82 +382,9 @@ function renderBudgetChips() {
     btn.type = "button";
     btn.className = `mini-btn ghost chip ${Number(state.budget) === amt ? "active" : ""}`;
     btn.textContent = `¥${amt.toLocaleString()}`;
-    btn.addEventListener("click", () => {
-      state.budget = amt;
-      budgetInput.value = amt;
-      saveSaved();
-      renderAll();
-    });
+    btn.addEventListener("click", () => { state.budget = amt; budgetInput.value = amt; saveSaved(); renderAll(); });
     budgetChips.appendChild(btn);
   }
-}
-
-function buildTickets(ranked, budget, style) {
-  const b = Math.max(500, Math.floor(budget / 100) * 100);
-  const top = ranked.map(h => h.num);
-  if (top.length < 3) return "出走馬不足（3頭以上必要）";
-
-  const [a, bH, c, d, e] = top;
-  const pairs3 = [`${a}-${bH}`, `${a}-${c}`, `${bH}-${c}`];
-  const round100 = x => Math.max(100, Math.floor(x / 100) * 100);
-
-  if (style === "anti_trigami") {
-    const main = round100(b * 0.5);
-    const sub = round100((b - main) / 2);
-    return [
-      `<div><strong>【トリガミ防止・馬連厚め】</strong></div>`,
-      `<div>本線 馬連 ${a}-${bH}：<strong>${main}円</strong></div>`,
-      `<div>押さえ 馬連 ${a}-${c} / ${bH}-${c}：各${sub}円</div>`
-    ].join("");
-  }
-  if (style === "wide_net") {
-    const wides = [
-      `${a}-${bH}`, `${a}-${c}`, `${a}-${d ?? bH}`,
-      `${bH}-${c}`, `${c}-${d ?? e ?? bH}`
-    ];
-    const each = round100(b / wides.length);
-    return [
-      `<div><strong>【ワイド広め・保険網羅】</strong></div>`,
-      `<div>ワイド ${wides.length}点（各${each}円）：${wides.join(" / ")}</div>`
-    ].join("");
-  }
-  if (style === "trio_upside") {
-    const trioMain = round100(b * 0.5);
-    const trioSub = round100((b - trioMain) / 2);
-    const dNum = d ?? c;
-    return [
-      `<div><strong>【3連系狙い・高配当】</strong></div>`,
-      `<div>3連複 軸1頭流し ${a} - ${bH},${c},${dNum}（3点）：各${trioSub}円</div>`,
-      `<div>3連単 頭固定 ${a} → ${bH},${c} → ${bH},${c},${dNum}：残額${Math.max(100, b - trioSub * 3)}円</div>`
-    ].join("");
-  }
-  const u = round100((b * 0.7) / 3);
-  const rem = Math.max(100, b - u * 3);
-  return [
-    `<div><strong>【バランス型】</strong></div>`,
-    `<div>馬連3点（各${u}円）：${pairs3.join(" / ")}</div>`,
-    `<div>3連複1点（${rem}円）：${a}-${bH}-${c}</div>`
-  ].join("");
-}
-
-function calcScore(h, race) {
-  let score = 55;
-  const odds = Number(h.odds) || 10;
-  score += Math.max(0, 26 - odds * 2.1);
-  const isHeavy = race.trackCond === "重" || race.trackCond === "不良";
-  const pace = state.paceMode === "auto" ? (isHeavy ? "slow_front" : "middle") : state.paceMode;
-  if (pace === "slow_front") {
-    if (h.style === "逃げ") score += isHeavy ? 18 : 10;
-    if (h.style === "先行") score += isHeavy ? 12 : 6;
-    if (h.style === "差し") score += isHeavy ? -6 : 0;
-  } else if (pace === "high_崩れ") {
-    if (h.style === "差し" || h.style === "追込") score += 10;
-    if (h.style === "逃げ") score -= 8;
-  }
-  if (Number(h.weightDiff) <= -8) score -= 8;
-  if (Number(h.weightDiff) >= 4) score += 2;
-  score += (state.paddock[`${race.id}_${h.num}`] || 0) * 4;
-  return Math.round(score);
 }
 
 function renderAll() {
@@ -389,34 +400,34 @@ function renderAll() {
   }
   if (!race) return;
 
-  const isHeavy = race.trackCond === "重" || race.trackCond === "不良";
-  biasBadge.textContent = state.paceMode === "auto"
-    ? (isHeavy ? "重馬場・前残りバイアス強化" : "標準バイアス")
-    : paceSelect.options[paceSelect.selectedIndex].text;
+  const bias = computeConditionBias(race);
+  biasBadge.textContent = `${paceSelect.options[paceSelect.selectedIndex].text}（同条件${bias.count}走学習）`;
 
-  const active = (race.horses || []).filter(h => !h.cancelled).map(h => ({ ...h, score: calcScore(h, race) }));
+  const active = (race.horses || []).filter(h => !(h.cancelled || h.scratched)).map(h => ({
+    ...h, horseNo: h.horseNo ?? h.num, score: calcScore(h, race, bias)
+  }));
   const ranked = [...active].sort((a, b) => b.score - a.score);
   const marks = ["◎", "○", "▲", "☆"];
   const markCls = ["m-hon", "m-tai", "m-tan", "m-ana"];
   const markMap = new Map();
-  ranked.slice(0, 4).forEach((h, i) => markMap.set(h.num, { mark: marks[i], cls: markCls[i] }));
+  ranked.slice(0, 4).forEach((h, i) => markMap.set(h.horseNo, { mark: marks[i], cls: markCls[i] }));
 
-  const list = [...active].sort((a, b) => state.sortMode === "num" ? Number(a.num) - Number(b.num) : b.score - a.score);
+  const list = [...active].sort((a, b) => state.sortMode === "num" ? Number(a.horseNo) - Number(b.horseNo) : b.score - a.score);
   horseList.innerHTML = "";
   for (const h of list) {
-    const m = markMap.get(h.num);
-    const pVal = state.paddock[`${race.id}_${h.num}`] || 0;
+    const m = markMap.get(h.horseNo);
+    const pVal = state.paddock[`${race.id}_${h.horseNo}`] || 0;
     const div = document.createElement("div");
     div.className = "horse-card";
     div.innerHTML = `
-      <div>${m ? `<span class="mark ${m.cls}">${m.mark}</span>` : `<span class="pill">${h.num}</span>`}</div>
+      <div>${m ? `<span class="mark ${m.cls}">${m.mark}</span>` : `<span class="pill">${h.horseNo}</span>`}</div>
       <div>
-        <strong>${h.num}番 ${h.name}</strong>
-        <div class="horse-meta">${h.gate}枠 / ${h.style || "-"} / ${h.pop || "-"}人気 / ${h.odds || "-"}倍 / 馬体${h.weightDiff >= 0 ? "+" : ""}${h.weightDiff ?? 0}</div>
+        <strong>${h.horseNo}番 ${h.name}</strong>
+        <div class="horse-meta">${h.gate}枠 / ${h.style || "-"} / ${h.popularity ?? h.pop ?? "-"}人気 / ${h.odds ?? "-"}倍 / 馬体${(h.weightDiff ?? 0) >= 0 ? "+" : ""}${h.weightDiff ?? 0}</div>
       </div>
       <div class="score-box">
         <div class="score-num">${h.score}</div>
-        <button class="mini-btn ghost" data-paddock="${h.num}">PD ${pVal >= 0 ? "+" : ""}${pVal}</button>
+        <button class="mini-btn ghost" data-paddock="${h.horseNo}">PD ${pVal >= 0 ? "+" : ""}${pVal}</button>
       </div>
     `;
     horseList.appendChild(div);
@@ -436,16 +447,14 @@ function renderAll() {
   for (const st of STYLES) {
     const lane = document.createElement("div");
     lane.className = "lane";
-    const horsesInLane = active.filter(h => (h.style || "先行") === st);
-    lane.innerHTML = `<div class="lane-title">${st}（${horsesInLane.length}）</div>`;
-    for (const h of horsesInLane) {
+    const hs = active.filter(h => (h.style || "先行") === st);
+    lane.innerHTML = `<div class="lane-title">${st}（${hs.length}）</div>`;
+    for (const h of hs) {
       const chip = document.createElement("button");
-      chip.type = "button";
-      chip.className = "lane-chip";
-      chip.textContent = `${h.num}番 ${h.name} (${h.odds}倍)`;
+      chip.type = "button"; chip.className = "lane-chip";
+      chip.textContent = `${h.horseNo}番 ${h.name} (${h.odds ?? "-"}倍)`;
       chip.addEventListener("click", () => {
-        const nextIdx = (STYLES.indexOf(h.style || "先行") + 1) % STYLES.length;
-        h.style = STYLES[nextIdx];
+        h.style = STYLES[(STYLES.indexOf(h.style || "先行") + 1) % STYLES.length];
         renderAll();
       });
       lane.appendChild(chip);
@@ -453,15 +462,16 @@ function renderAll() {
     formationGrid.appendChild(lane);
   }
 
-  const invest = state.logs.reduce((a, b) => a + (Number(b.invest) || 0), 0);
-  const ret = state.logs.reduce((a, b) => a + (Number(b.payout) || 0), 0);
-  statRaces.textContent = String(state.logs.length);
-  statInvest.textContent = `¥${invest.toLocaleString()}`;
-  statReturn.textContent = `¥${ret.toLocaleString()}`;
-  statRoi.textContent = invest ? `${Math.round((ret / invest) * 100)}%` : "0%";
-  learningChips.innerHTML = state.logs.slice(-4).map(l =>
-    `<span class="pill">${l.venue}${l.raceNum}: ${l.top3.join("-")} (¥${l.payout})</span>`
-  ).join("");
+  statRaces.textContent = String(state.allHistory.length);
+  statTimeDelta.textContent = bias.avgSec ? `平均 ${bias.avgSec.toFixed(1)}s` : "データなし";
+  statInvest.textContent = `¥${state.totalInvest.toLocaleString()}`;
+  statRoi.textContent = state.totalInvest ? `${Math.round((state.totalReturn / state.totalInvest) * 100)}%` : "0%";
+  learnedBiasSummary.textContent = `同条件脚質補正: 逃げ${bias.styleBonus.逃げ >= 0 ? "+" : ""}${bias.styleBonus.逃げ} / 先行${bias.styleBonus.先行 >= 0 ? "+" : ""}${bias.styleBonus.先行} / 差し${bias.styleBonus.差し >= 0 ? "+" : ""}${bias.styleBonus.差し} / 追込${bias.styleBonus.追込 >= 0 ? "+" : ""}${bias.styleBonus.追込}`;
+
+  historyList.innerHTML = state.allHistory.slice(-12).reverse().map(h => {
+    const topStr = (h.top3 || []).map(t => `${t.horseNo}(${t.style || "-"})`).join("-");
+    return `<div class="history-item"><strong>${h.venue}${h.raceNo}</strong> ${h.surface}${h.distance} ${h.condition} <strong>${h.timeSec || "-"}</strong> / ${topStr}<div class="status" style="margin:2px 0 0;">${h.scenarioLabel || ""} ${h.note ? "｜" + h.note : ""}</div></div>`;
+  }).join("");
 }
 
 async function fetchRacesJson() {
@@ -475,6 +485,7 @@ async function fetchRacesJson() {
     renderAll();
   } catch (err) {
     jsonStatus.textContent = `races.json 未読込（貼付フォールバック利用可）: ${err.message}`;
+    renderAll();
   }
 }
 
@@ -487,13 +498,20 @@ async function runAiAnalysis() {
     return;
   }
   aiOutput.textContent = "AI見解を生成中...";
-  const styleLabel = ticketStyleSelect.options[ticketStyleSelect.selectedIndex].text;
+  const bias = computeConditionBias(race);
+  const recentSame = state.allHistory
+    .filter(h => h.venue === race.venue && h.surface === race.surface)
+    .slice(-5)
+    .map(h => `${h.raceNo}(${h.distance} ${h.condition} ${h.timeSec || "-"}): ${(h.top3 || []).map(t => t.style).join("/")}`);
+
   const prompt = [
     `レース: ${race.venue} ${race.raceNum} ${race.surface}${race.distance}m（${race.trackCond}）`,
-    `軍資金: ${state.budget}円 / 買い方: ${styleLabel} / 展開: ${state.paceMode}`,
-    ...(race.horses || []).map(h => `${h.num}番 ${h.name} (${h.style}, ${h.pop}人気, ${h.odds}倍)`),
-    "トリガミやヒモ荒れも考慮し、印・展開・具体的な買い目と金額配分を出力してください。"
+    `軍資金: ${state.budget}円 / 買い方: ${ticketStyleSelect.options[ticketStyleSelect.selectedIndex].text} / 展開: ${paceSelect.options[paceSelect.selectedIndex].text}`,
+    `同条件学習(${bias.count}走): 平均${bias.avgSec ? bias.avgSec.toFixed(1) + "s" : "不明"} / 直近履歴: ${recentSame.join(" | ") || "なし"}`,
+    ...(race.horses || []).map(h => `${h.horseNo ?? h.num}番 ${h.name} (${h.style}, ${h.popularity ?? h.pop}人気, ${h.odds}倍)`),
+    "過去の走破タイム・展開傾向とトリガミ回避を踏まえ、印・見解・買い目金額を出力してください。"
   ].join("\n");
+
   try {
     const url = `${state.apiEndpoint}?key=${encodeURIComponent(state.apiKey)}`;
     const res = await fetch(url, {
@@ -519,25 +537,75 @@ runAiBtn.addEventListener("click", runAiAnalysis);
 sortScoreBtn.addEventListener("click", () => { state.sortMode = "score"; renderAll(); });
 sortNumBtn.addEventListener("click", () => { state.sortMode = "num"; renderAll(); });
 copyTicketBtn.addEventListener("click", () => navigator.clipboard?.writeText(ticketBox.innerText));
+
 parseBtn.addEventListener("click", () => {
   const lines = pasteInput.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
   if (!lines.length) return;
   const horses = lines.map((line, i) => {
     const p = line.split(/[\t\s]+/);
-    return { gate: p[0] || "-", num: p[1] || String(i + 1), name: p[2] || line, style: p[3] || "先行", pop: p[4] || "-", odds: Number(p[5]) || 10, weightDiff: 0 };
+    return { gate: p[0] || "-", horseNo: Number(p[1]) || i + 1, name: p[2] || line, style: p[3] || "先行", popularity: p[4] || "-", odds: Number(p[5]) || 10, weightDiff: 0 };
   });
   const r = { id: "paste_" + Date.now(), venue: "手入力", raceNum: "貼付", surface: "ダート", distance: 1400, trackCond: "重", horses };
   state.races.unshift(r); state.currentRaceId = r.id; renderAll();
 });
+
 saveResultBtn.addEventListener("click", () => {
   const race = state.races.find(r => r.id === state.currentRaceId);
   if (!race) return;
-  state.logs.push({
-    venue: race.venue, raceNum: race.raceNum,
-    top3: [res1.value, res2.value, res3.value].filter(Boolean),
-    invest: Number(state.budget) || 1000, payout: Number(resPayout.value) || 0
+  const nos = [res1.value, res2.value, res3.value].map(Number).filter(Boolean);
+  const top3 = nos.map((no, idx) => {
+    const h = (race.horses || []).find(x => Number(x.horseNo ?? x.num) === no);
+    return { rank: idx + 1, horseNo: no, name: h?.name || `${no}番`, pop: h?.popularity ?? h?.pop ?? 0, style: h?.style || "先行", gate: h?.gate || 0, weightDiff: h?.weightDiff || 0 };
   });
+  const entry = {
+    id: "user-" + Date.now(), isBuiltin: false, venue: race.venue, raceNo: race.raceNum,
+    surface: race.surface, distance: `${race.distance}m`, condition: race.trackCond,
+    timeSec: resTime.value.trim(), scenarioId: state.paceMode,
+    scenarioLabel: paceSelect.options[paceSelect.selectedIndex].text,
+    top3, note: resNote.value.trim() || `${paceSelect.options[paceSelect.selectedIndex].text} で学習保存`
+  };
+  state.userHistory.push(entry);
+  state.allHistory.push(entry);
+  state.totalInvest += Number(state.budget) || 0;
+  state.totalReturn += Number(resPayout.value) || 0;
   saveSaved(); renderAll();
+});
+
+importJsonFile.addEventListener("change", async e => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const data = JSON.parse(await file.text());
+  const imported = Array.isArray(data.allHistory) ? data.allHistory : (Array.isArray(data.userHistory) ? data.userHistory : []);
+  const map = new Map(state.allHistory.map(x => [x.id, x]));
+  for (const item of imported) map.set(item.id || ("imp-" + Math.random()), item);
+  state.allHistory = [...map.values()];
+  state.userHistory = state.allHistory.filter(x => !x.isBuiltin);
+  if (data.paceScenario) { state.paceMode = data.paceScenario; paceSelect.value = data.paceScenario; }
+  if (data.meta && Array.isArray(data.horses)) {
+    const r = {
+      id: "imported_" + Date.now(), venue: data.meta.venue || "取込",
+      raceNum: data.meta.raceNo || "11R", surface: data.meta.surface || "芝",
+      distance: String(data.meta.distance || "2200m").replace("m", ""),
+      trackCond: data.meta.condition || "重", horses: data.horses
+    };
+    state.races.unshift(r); state.currentRaceId = r.id;
+  }
+  saveSaved(); renderAll(); alert(`JSON取込完了（累計${state.allHistory.length}走）`);
+});
+
+exportJsonBtn.addEventListener("click", () => {
+  const race = state.races.find(r => r.id === state.currentRaceId);
+  const payload = {
+    app: "KEIBA_ALGO_PRO", exportedAt: new Date().toISOString(),
+    meta: race ? { venue: race.venue, raceNo: race.raceNum, surface: race.surface, condition: race.trackCond, distance: `${race.distance}m` } : {},
+    paceScenario: state.paceMode, horses: race?.horses || [],
+    userHistory: state.userHistory, allHistory: state.allHistory
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `keiba_algo_pro_${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
 });
 
 loadSaved();
