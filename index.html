@@ -54,7 +54,7 @@
     button.gold { background: linear-gradient(180deg, #f5c451, #d99b16); border-color: #fde68a; color: #09101d; }
     button.ghost { background: #0b1220; border-color: var(--line); color: var(--muted); }
     button.chip.active { background: rgba(56,189,248,0.22); border-color: var(--cyan); color: #fff; }
-    textarea { width: 100%; min-height: 82px; }
+    textarea { width: 100%; min-height: 110px; }
     .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     @media (max-width: 520px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
     .kpi { background: #09101d; border: 1px solid var(--line); border-radius: 12px; padding: 9px; }
@@ -140,8 +140,8 @@
       </div>
 
       <div class="panel">
-        <div class="panel-title"><span>フォールバック：出馬表テキスト貼付</span></div>
-        <textarea id="pasteInput" placeholder="枠 番 馬名 脚質 人気 オッズ（1行1頭）を貼り付け"></textarea>
+        <div class="panel-title"><span>フォールバック：Yahoo!競馬 出馬表テキスト貼付</span></div>
+        <textarea id="pasteInput" placeholder="Yahoo!競馬の6行ブロック（枠/番/馬名、性齢/毛色/馬体重、騎手、斤量、人気、(オッズ)）をそのまま貼り付け"></textarea>
         <div class="row" style="margin-top:8px;">
           <button id="parseBtn" class="ghost">貼付データから反映</button>
         </div>
@@ -186,7 +186,7 @@
       </div>
     </section>
 
-    <!-- 画面③：タイム保存＆前JSON互換学習DB -->
+    <!-- 画面③ -->
     <section class="screen" id="screen3">
       <div class="panel">
         <div class="panel-title"><span>レース結果・走破タイム保存（次走学習）</span></div>
@@ -258,6 +258,60 @@ function parseTimeToSec(t) {
   }
   const v = Number(s);
   return Number.isFinite(v) ? v : null;
+}
+
+function parseYahooBlockText(rawText) {
+  const lines = rawText
+    .replace(/\r\n/g, "\n")
+    .split("\n")
+    .map(l => l.replace(/\u3000/g, " ").trim())
+    .filter(Boolean);
+
+  const horses = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const headMatch = lines[i].match(/^(\d{1,2})\s+(\d{1,2})\s+(.+)$/);
+    if (!headMatch) {
+      i++;
+      continue;
+    }
+
+    const gate = Number(headMatch[1]);
+    const horseNo = Number(headMatch[2]);
+    const name = headMatch[3].trim();
+
+    const line2 = lines[i + 1] || "";
+    const line3 = lines[i + 2] || "";
+    const line4 = lines[i + 3] || "";
+    const line5 = lines[i + 4] || "";
+    const line6 = lines[i + 5] || "";
+
+    const metaParts = line2.split("/").map(s => s.trim());
+    const sexAge = metaParts[0] || "";
+    const coat = metaParts[1] || "";
+    const weightRaw = metaParts[2] || "-(-)";
+    const wMatch = weightRaw.match(/^(\d{3})\(([+-]?\d+)\)$/);
+    const weight = wMatch ? Number(wMatch[1]) : null;
+    const weightDiff = wMatch ? Number(wMatch[2]) : 0;
+
+    const jockey = line3 && !/^\d+(\.\d+)?$/.test(line3) ? line3 : "";
+    const weightCarried = /^\d{2}(\.\d)?$/.test(line4) ? line4 : "";
+    const popularity = /^\d{1,2}$/.test(line5) ? Number(line5) : null;
+    const oddsMatch = line6.match(/^\(?(\d+(?:\.\d+)?)\)?$/);
+    const odds = oddsMatch ? Number(oddsMatch[1]) : 10;
+    const scratched = /取消|除外/.test(line2) || /取消|除外/.test(line6);
+
+    horses.push({
+      gate, horseNo, name, sexAge, coat, weight, weightDiff, weightRaw,
+      jockey, weightCarried, popularity, odds, scratched,
+      style: "先行", styleLocked: false
+    });
+
+    i += 6;
+  }
+
+  return horses;
 }
 
 function loadSaved() {
@@ -539,14 +593,32 @@ sortNumBtn.addEventListener("click", () => { state.sortMode = "num"; renderAll()
 copyTicketBtn.addEventListener("click", () => navigator.clipboard?.writeText(ticketBox.innerText));
 
 parseBtn.addEventListener("click", () => {
-  const lines = pasteInput.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-  if (!lines.length) return;
-  const horses = lines.map((line, i) => {
-    const p = line.split(/[\t\s]+/);
-    return { gate: p[0] || "-", horseNo: Number(p[1]) || i + 1, name: p[2] || line, style: p[3] || "先行", popularity: p[4] || "-", odds: Number(p[5]) || 10, weightDiff: 0 };
-  });
-  const r = { id: "paste_" + Date.now(), venue: "手入力", raceNum: "貼付", surface: "ダート", distance: 1400, trackCond: "重", horses };
-  state.races.unshift(r); state.currentRaceId = r.id; renderAll();
+  const raw = pasteInput.value.trim();
+  if (!raw) return;
+
+  let horses = parseYahooBlockText(raw);
+  if (horses.length === 0) {
+    const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    horses = lines.map((line, idx) => {
+      const p = line.split(/[\t\s]+/);
+      return {
+        gate: Number(p[0]) || "-", horseNo: Number(p[1]) || idx + 1, name: p[2] || line,
+        style: p[3] || "先行", popularity: p[4] || "-", odds: Number(p[5]) || 10, weightDiff: 0
+      };
+    });
+  }
+
+  const condMatch = raw.match(/(芝|ダート)\s*(\d{3,4})m?\s*(良|稍重|重|不良)?/);
+  const r = {
+    id: "paste_" + Date.now(), venue: "Yahoo貼付", raceNum: "11R",
+    surface: condMatch?.[1] || "芝", distance: condMatch?.[2] || "2200",
+    trackCond: condMatch?.[3] || "良", horses
+  };
+  state.races.unshift(r);
+  state.currentRaceId = r.id;
+  state.sortMode = "num";
+  jsonStatus.textContent = `Yahoo出馬表を読込完了（${horses.length}頭・馬番順表示）`;
+  renderAll();
 });
 
 saveResultBtn.addEventListener("click", () => {
