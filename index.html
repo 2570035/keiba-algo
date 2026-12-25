@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KEIBA ALGO PRO</title>
+  <style>
+    :root { --bg:#0f131a; --card:#18202c; --text:#eef2f7; --muted:#9fb0c3; --accent:#38bdf8; --ok:#22c55e; --warn:#f59e0b; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); padding:16px; }
+    .card { background:var(--card); border-radius:12px; padding:14px; margin-bottom:12px; }
+    h1 { font-size:1.15rem; margin:0 0 8px; }
+    h2 { font-size:1rem; margin:0 0 8px; color:var(--accent); }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    input, select, textarea, button { font:inherit; border-radius:8px; border:1px solid #2d3a4d; background:#0f131a; color:var(--text); padding:8px 10px; }
+    button { background:#1d4ed8; border-color:#3b82f6; cursor:pointer; font-weight:600; }
+    button.secondary { background:#243041; border-color:#3b4b63; }
+    textarea { width:100%; min-height:110px; box-sizing:border-box; }
+    table { width:100%; border-collapse:collapse; font-size:0.9rem; }
+    th, td { border-bottom:1px solid #283446; padding:6px; text-align:left; }
+    .status { font-size:0.85rem; color:var(--muted); margin-top:6px; }
+    .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>KEIBA ALGO PRO（スマホ運用・JSON連携＋AI枠）</h1>
+    <div class="row">
+      <select id="raceSelect"></select>
+      <button id="reloadJsonBtn" class="secondary">JSON再読込</button>
+      <label class="row" style="font-size:0.9rem;">
+        軍資金(円):
+        <input id="budgetInput" type="number" step="100" min="100" value="1000" style="width:100px;" />
+      </label>
+    </div>
+    <div id="jsonStatus" class="status">起動中...</div>
+  </div>
+
+  <div class="card">
+    <h2>AI API設定（ここにAPIキー／エンドポイントを入れる）</h2>
+    <div class="row" style="margin-bottom:8px;">
+      <input id="apiEndpointInput" type="url" style="flex:1; min-width:220px;"
+             placeholder="例: https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent" />
+      <input id="apiKeyInput" type="password" style="flex:1; min-width:180px;"
+             placeholder="APIキー（ブラウザのlocalStorageに保存）" />
+      <button id="saveApiBtn" class="secondary">保存</button>
+      <button id="runAiBtn">AI見解を生成</button>
+    </div>
+    <div id="aiOutput" class="mono" style="white-space:pre-wrap; font-size:0.85rem; color:#dbeafe;">未実行</div>
+  </div>
+
+  <div class="card">
+    <h2>出馬表＆基礎AIスコア</h2>
+    <table>
+      <thead>
+        <tr><th>枠</th><th>番</th><th>馬名</th><th>脚質</th><th>人気</th><th>オッズ</th><th>スコア</th></tr>
+      </thead>
+      <tbody id="horseTable"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>フォールバック：出馬表テキスト貼付（JSON未反映時）</h2>
+    <textarea id="pasteInput" placeholder="Yahoo!スポーツナビ等の出馬表テキストを貼り付け"></textarea>
+    <div class="row" style="margin-top:8px;">
+      <button id="parseBtn">貼付データから反映</button>
+    </div>
+  </div>
+
+<script>
+const STORAGE_KEY = "keiba_algo_pro_state_v1";
+const state = {
+  races: [],
+  currentRaceId: null,
+  budget: 1000,
+  apiEndpoint: "",
+  apiKey: ""
+};
+
+function loadSavedState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    state.budget = Number(saved.budget) || 1000;
+    state.apiEndpoint = saved.apiEndpoint || "";
+    state.apiKey = saved.apiKey || "";
+  } catch (_) {}
+  document.getElementById("budgetInput").value = state.budget;
+  document.getElementById("apiEndpointInput").value = state.apiEndpoint;
+  document.getElementById("apiKeyInput").value = state.apiKey;
+}
+
+function saveState() {
+  state.budget = Number(document.getElementById("budgetInput").value) || 1000;
+  state.apiEndpoint = document.getElementById("apiEndpointInput").value.trim();
+  state.apiKey = document.getElementById("apiKeyInput").value.trim();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    budget: state.budget,
+    apiEndpoint: state.apiEndpoint,
+    apiKey: state.apiKey
+  }));
+}
+
+function calcScore(horse, race) {
+  let score = 50;
+  const odds = Number(horse.odds) || 10;
+  score += Math.max(0, 25 - odds * 2);
+  if (race.surface === "ダート" && (race.trackCond === "重" || race.trackCond === "不良")) {
+    if (horse.style === "逃げ" || horse.style === "先行") score += 12;
+  }
+  if (Number(horse.weightDiff) > 0) score += 2;
+  return Math.round(score);
+}
+
+function renderRace() {
+  const select = document.getElementById("raceSelect");
+  select.innerHTML = "";
+  for (const r of state.races) {
+    const opt = document.createElement("option");
+    opt.value = r.id;
+    opt.textContent = `${r.venue} ${r.raceNum}（${r.surface}${r.distance}m / ${r.trackCond}）`;
+    if (r.id === state.currentRaceId) opt.selected = true;
+    select.appendChild(opt);
+  }
+
+  const race = state.races.find(r => r.id === state.currentRaceId) || state.races[0];
+  const tbody = document.getElementById("horseTable");
+  tbody.innerHTML = "";
+  if (!race) return;
+
+  for (const h of (race.horses || [])) {
+    if (h.cancelled) continue;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${h.gate ?? "-"}</td>
+      <td>${h.num ?? "-"}</td>
+      <td>${h.name}</td>
+      <td>${h.style ?? "-"}</td>
+      <td>${h.pop ?? "-"}</td>
+      <td>${h.odds ?? "-"}</td>
+      <td><strong>${calcScore(h, race)}</strong></td>
+    `;
+    tbody.appendChild(tr);
+  }
+}
+
+async function fetchRacesJson() {
+  const status = document.getElementById("jsonStatus");
+  try {
+    const res = await fetch("./races.json", { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    state.races = Array.isArray(data.races) ? data.races : [];
+    state.currentRaceId = state.races[0]?.id || null;
+    status.textContent = `races.json 読込完了（${state.races.length}レース / 更新: ${data.updatedAt || "不明"}）`;
+    renderRace();
+  } catch (err) {
+    status.textContent = `races.json 未読込（Live Server/GitHub Pagesで確認・貼付フォールバック可）: ${err.message}`;
+  }
+}
+
+function parsePasteFallback() {
+  const text = document.getElementById("pasteInput").value.trim();
+  if (!text) return;
+  const lines = text.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const horses = lines.map((line, i) => {
+    const parts = line.split(/[\t\s]+/);
+    return {
+      gate: parts[0] || "-",
+      num: parts[1] || String(i + 1),
+      name: parts[2] || line,
+      style: "先行",
+      pop: "-",
+      odds: 10,
+      weightDiff: 0
+    };
+  });
+  const customRace = {
+    id: "paste_" + Date.now(),
+    venue: "手入力",
+    raceNum: "貼付",
+    surface: "ダート",
+    distance: 1400,
+    trackCond: "良",
+    horses
+  };
+  state.races.unshift(customRace);
+  state.currentRaceId = customRace.id;
+  renderRace();
+}
+
+async function runAiAnalysis() {
+  saveState();
+  const out = document.getElementById("aiOutput");
+  const race = state.races.find(r => r.id === state.currentRaceId);
+  if (!race) { out.textContent = "レースデータがありません。"; return; }
+  if (!state.apiEndpoint || !state.apiKey) {
+    out.textContent = "APIエンドポイントとAPIキーを入力して「保存」してください。";
+    return;
+  }
+
+  const prompt = [
+    `軍資金: ${state.budget}円（100円単位）`,
+    `レース: ${race.venue} ${race.raceNum} ${race.surface}${race.distance}m 馬場:${race.trackCond}`,
+    "出走馬:",
+    ...(race.horses || []).map(h => `- ${h.num}番 ${h.name} (脚質:${h.style}, 人気:${h.pop}, オッズ:${h.odds})`),
+    "展開と予算内での推奨買い目案を短くまとめてください。"
+  ].join("\n");
+
+  out.textContent = "AIに問い合わせ中...";
+  try {
+    // 例: Gemini API 形式（他社APIを使う場合は body / ヘッダーを差し替え）
+    const url = `${state.apiEndpoint}?key=${encodeURIComponent(state.apiKey)}`;
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }]
+      })
+    });
+    const json = await res.json();
+    const text = json?.candidates?.[0]?.content?.parts?.[0]?.text || JSON.stringify(json, null, 2);
+    out.textContent = text;
+  } catch (err) {
+    out.textContent = `AI呼び出しエラー: ${err.message}`;
+  }
+}
+
+document.getElementById("raceSelect").addEventListener("change", e => {
+  state.currentRaceId = e.target.value;
+  renderRace();
+});
+document.getElementById("reloadJsonBtn").addEventListener("click", fetchRacesJson);
+document.getElementById("saveApiBtn").addEventListener("click", () => { saveState(); alert("保存しました"); });
+document.getElementById("budgetInput").addEventListener("change", saveState);
+document.getElementById("parseBtn").addEventListener("click", parsePasteFallback);
+document.getElementById("runAiBtn").addEventListener("click", runAiAnalysis);
+
+loadSavedState();
+fetchRacesJson();
+</script>
+</body>
+</html>
