@@ -75,7 +75,8 @@
       display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center;
     }
     .horse-meta { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
-    .score-box { text-align: right; min-width: 76px; }
+    .algo-sub { font-size: 0.72rem; color: #b7ccf0; margin-top: 3px; }
+    .score-box { text-align: right; min-width: 82px; }
     .score-num { font-size: 1.1rem; font-weight: 800; color: var(--gold); }
     .mini-btn { padding: 4px 7px; font-size: 0.74rem; border-radius: 7px; }
     .ticket-box {
@@ -100,7 +101,7 @@
     <div class="hero">
       <div class="hero-top">
         <div class="brand">KEIBA ALGO PRO</div>
-        <span class="badge" id="biasBadge">バイアス判定中</span>
+        <span class="badge" id="biasBadge">4アルゴリズム公平評価</span>
       </div>
       <div class="row" style="margin-top:10px;">
         <select id="raceSelect" style="flex:1; min-width:200px;"></select>
@@ -113,7 +114,7 @@
           <option value="outer_stretch">🌊 外差し・馬場荒れ外伸び</option>
           <option value="inner_save">🧱 内枠ロスなし立ち回り戦</option>
           <option value="heavy_speed">⚡ 重・不良高速前残り(時計速)</option>
-          <option value="chaos_upset">🌀 混戦・波乱含み(1人気死角)</option>
+          <option value="chaos_upset">🌀 混戦・波乱含み</option>
         </select>
       </div>
       <div id="jsonStatus" class="status">races.json 読込中...</div>
@@ -130,9 +131,9 @@
     <section class="screen active" id="screen1">
       <div class="panel">
         <div class="panel-title">
-          <span>出馬表・印・パドック加点</span>
+          <span>出馬表・4アルゴリズム公平スコア</span>
           <div class="row">
-            <button id="sortScoreBtn" class="mini-btn ghost">指数順</button>
+            <button id="sortScoreBtn" class="mini-btn ghost">総合順</button>
             <button id="sortNumBtn" class="mini-btn ghost">馬番順</button>
           </div>
         </div>
@@ -140,11 +141,18 @@
       </div>
 
       <div class="panel">
-        <div class="panel-title"><span>フォールバック：Yahoo!競馬 出馬表テキスト貼付</span></div>
+        <div class="panel-title"><span>出馬表貼付＆AI脚質・枠順/過去データ分析（APIキー共通保存）</span></div>
+        <div class="row" style="margin-bottom:8px;">
+          <input class="api-ep" type="url" style="flex:1; min-width:200px;" placeholder="Gemini / LLM エンドポイントURL" />
+          <input class="api-key" type="password" style="flex:1; min-width:150px;" placeholder="APIキー" />
+          <button class="save-api-btn ghost mini-btn">保存</button>
+        </div>
         <textarea id="pasteInput" placeholder="Yahoo!競馬の6行ブロック（枠/番/馬名、性齢/毛色/馬体重、騎手、斤量、人気、(オッズ)）をそのまま貼り付け"></textarea>
         <div class="row" style="margin-top:8px;">
           <button id="parseBtn" class="ghost">貼付データから反映</button>
+          <button id="parseAndAiStyleBtn" class="gold">貼付＋AIで脚質・枠/過去傾向を判定</button>
         </div>
+        <div id="styleAiStatus" class="status">全頭を同一基準（枠・隊列・タイム学習・馬体）で評価します</div>
       </div>
     </section>
 
@@ -166,7 +174,7 @@
           </select>
         </div>
         <div class="panel-title" style="margin-top:8px;">
-          <span>AI推奨買い目＆資金配分</span>
+          <span>推奨買い目＆資金配分</span>
           <button id="copyTicketBtn" class="mini-btn ghost">買い目コピー</button>
         </div>
         <div id="ticketBox" class="ticket-box"></div>
@@ -174,13 +182,13 @@
 
       <div class="panel">
         <div class="panel-title">
-          <span>AI API設定（localStorage保存）</span>
-          <button id="runAiBtn" class="gold mini-btn">AI見解を生成</button>
+          <span>AIマルチアルゴリズム分析（API共通保存）</span>
+          <button id="runAiBtn" class="gold mini-btn">公平分析を実行</button>
         </div>
         <div class="row">
-          <input id="apiEndpointInput" type="url" style="flex:1; min-width:200px;" placeholder="Gemini / LLM エンドポイントURL" />
-          <input id="apiKeyInput" type="password" style="flex:1; min-width:150px;" placeholder="APIキー" />
-          <button id="saveApiBtn" class="ghost mini-btn">保存</button>
+          <input class="api-ep" type="url" style="flex:1; min-width:200px;" placeholder="Gemini / LLM エンドポイントURL" />
+          <input class="api-key" type="password" style="flex:1; min-width:150px;" placeholder="APIキー" />
+          <button class="save-api-btn ghost mini-btn">保存</button>
         </div>
         <div id="aiOutput" class="mono" style="margin-top:10px; color:#cfe3ff; min-height:80px;">未実行</div>
       </div>
@@ -238,7 +246,7 @@
   </div>
 
 <script>
-const STORAGE_KEY = "keiba_algo_pro_v5";
+const STORAGE_KEY = "keiba_algo_pro_v7";
 const BUDGET_PRESETS = [500, 1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000];
 const STYLES = ["逃げ", "先行", "差し", "追込"];
 
@@ -260,58 +268,63 @@ function parseTimeToSec(t) {
   return Number.isFinite(v) ? v : null;
 }
 
-function parseYahooBlockText(rawText) {
-  const lines = rawText
-    .replace(/\r\n/g, "\n")
-    .split("\n")
-    .map(l => l.replace(/\u3000/g, " ").trim())
-    .filter(Boolean);
+function guessHeuristicStyle(h, index, total) {
+  const gate = Number(h.gate) || 5;
+  if (index === 0 || (gate <= 2 && index < 2)) return "逃げ";
+  if (gate <= 4) return "先行";
+  if (gate >= 7 && index >= total - 3) return "追込";
+  return "差し";
+}
 
+function parseYahooBlockText(rawText) {
+  const lines = rawText.replace(/\r\n/g, "\n").split("\n").map(l => l.replace(/\u3000/g, " ").trim()).filter(Boolean);
   const horses = [];
   let i = 0;
-
   while (i < lines.length) {
     const headMatch = lines[i].match(/^(\d{1,2})\s+(\d{1,2})\s+(.+)$/);
-    if (!headMatch) {
-      i++;
-      continue;
-    }
-
+    if (!headMatch) { i++; continue; }
     const gate = Number(headMatch[1]);
     const horseNo = Number(headMatch[2]);
     const name = headMatch[3].trim();
-
     const line2 = lines[i + 1] || "";
     const line3 = lines[i + 2] || "";
     const line4 = lines[i + 3] || "";
     const line5 = lines[i + 4] || "";
     const line6 = lines[i + 5] || "";
-
     const metaParts = line2.split("/").map(s => s.trim());
-    const sexAge = metaParts[0] || "";
-    const coat = metaParts[1] || "";
     const weightRaw = metaParts[2] || "-(-)";
     const wMatch = weightRaw.match(/^(\d{3})\(([+-]?\d+)\)$/);
-    const weight = wMatch ? Number(wMatch[1]) : null;
-    const weightDiff = wMatch ? Number(wMatch[2]) : 0;
-
-    const jockey = line3 && !/^\d+(\.\d+)?$/.test(line3) ? line3 : "";
-    const weightCarried = /^\d{2}(\.\d)?$/.test(line4) ? line4 : "";
-    const popularity = /^\d{1,2}$/.test(line5) ? Number(line5) : null;
     const oddsMatch = line6.match(/^\(?(\d+(?:\.\d+)?)\)?$/);
-    const odds = oddsMatch ? Number(oddsMatch[1]) : 10;
-    const scratched = /取消|除外/.test(line2) || /取消|除外/.test(line6);
-
     horses.push({
-      gate, horseNo, name, sexAge, coat, weight, weightDiff, weightRaw,
-      jockey, weightCarried, popularity, odds, scratched,
+      gate, horseNo, name,
+      sexAge: metaParts[0] || "", coat: metaParts[1] || "",
+      weight: wMatch ? Number(wMatch[1]) : null,
+      weightDiff: wMatch ? Number(wMatch[2]) : 0,
+      weightRaw,
+      jockey: line3 && !/^\d+(\.\d+)?$/.test(line3) ? line3 : "",
+      weightCarried: /^\d{2}(\.\d)?$/.test(line4) ? line4 : "",
+      popularity: /^\d{1,2}$/.test(line5) ? Number(line5) : null,
+      odds: oddsMatch ? Number(oddsMatch[1]) : 10,
+      scratched: /取消|除外/.test(line2) || /取消|除外/.test(line6),
       style: "先行", styleLocked: false
     });
-
     i += 6;
   }
-
+  horses.forEach((h, idx) => { h.style = guessHeuristicStyle(h, idx, horses.length); });
   return horses;
+}
+
+function syncApiInputsToDom() {
+  document.querySelectorAll(".api-ep").forEach(el => { el.value = state.apiEndpoint; });
+  document.querySelectorAll(".api-key").forEach(el => { el.value = state.apiKey; });
+}
+
+function readApiInputsFromDom() {
+  const ep = [...document.querySelectorAll(".api-ep")].map(el => el.value.trim()).find(Boolean);
+  const key = [...document.querySelectorAll(".api-key")].map(el => el.value.trim()).find(Boolean);
+  if (ep !== undefined) state.apiEndpoint = ep;
+  if (key !== undefined) state.apiKey = key;
+  syncApiInputsToDom();
 }
 
 function loadSaved() {
@@ -331,16 +344,14 @@ function loadSaved() {
   budgetInput.value = state.budget;
   ticketStyleSelect.value = state.ticketStyle;
   paceSelect.value = state.paceMode;
-  apiEndpointInput.value = state.apiEndpoint;
-  apiKeyInput.value = state.apiKey;
+  syncApiInputsToDom();
 }
 
 function saveSaved() {
+  readApiInputsFromDom();
   state.budget = Math.max(500, Number(budgetInput.value) || 1000);
   state.ticketStyle = ticketStyleSelect.value;
   state.paceMode = paceSelect.value;
-  state.apiEndpoint = apiEndpointInput.value.trim();
-  state.apiKey = apiKeyInput.value.trim();
   localStorage.setItem(STORAGE_KEY, JSON.stringify({
     budget: state.budget, ticketStyle: state.ticketStyle, paceMode: state.paceMode,
     apiEndpoint: state.apiEndpoint, apiKey: state.apiKey,
@@ -362,45 +373,75 @@ function computeConditionBias(race) {
     h.venue === race.venue && h.surface === race.surface && String(h.distance) === String(race.distance)
   );
   const styleCount = { 逃げ: 0, 先行: 0, 差し: 0, 追込: 0 };
+  const gateZoneCount = { inner: 0, mid: 0, outer: 0 };
   const times = [];
   for (const h of hist) {
     const sec = parseTimeToSec(h.timeSec);
     if (sec) times.push(sec);
     for (const t of (h.top3 || [])) {
       if (t.style && styleCount[t.style] !== undefined) styleCount[t.style] += 1;
+      const g = Number(t.gate) || 0;
+      if (g >= 1 && g <= 3) gateZoneCount.inner += 1;
+      else if (g >= 4 && g <= 6) gateZoneCount.mid += 1;
+      else if (g >= 7) gateZoneCount.outer += 1;
     }
   }
   const avgSec = times.length ? times.reduce((a, b) => a + b, 0) / times.length : null;
   const totalStyle = Object.values(styleCount).reduce((a, b) => a + b, 0) || 1;
   const styleBonus = {};
   for (const st of STYLES) {
-    styleBonus[st] = Math.round(((styleCount[st] / totalStyle) - 0.25) * 40);
+    styleBonus[st] = Math.round(((styleCount[st] / totalStyle) - 0.25) * 60);
   }
-  return { count: hist.length, avgSec, styleBonus };
+  const totalGate = Object.values(gateZoneCount).reduce((a, b) => a + b, 0) || 1;
+  const gateBonus = {
+    inner: Math.round(((gateZoneCount.inner / totalGate) - 0.33) * 45),
+    mid: Math.round(((gateZoneCount.mid / totalGate) - 0.33) * 45),
+    outer: Math.round(((gateZoneCount.outer / totalGate) - 0.33) * 45)
+  };
+  return { count: hist.length, avgSec, styleBonus, gateBonus };
 }
 
-function calcScore(h, race, bias) {
-  let score = 55;
-  const odds = Number(h.odds) || 10;
-  score += Math.max(0, 26 - odds * 2.1);
+/**
+ * 4つのアルゴリズムを全頭に公平適用（オッズ/人気はスコア土台に使わない）
+ */
+function calcMultiAlgoScore(h, race, bias) {
+  const gate = Number(h.gate) || 5;
+  const zone = gate <= 3 ? "inner" : gate <= 6 ? "mid" : "outer";
 
+  // Algo 1: 枠順・コース適性（過去履歴の枠ゾーン好走率＋フラット基準）
+  const algoGate = Math.max(0, Math.min(100, 50 + (bias.gateBonus[zone] || 0)));
+
+  // Algo 2: 展開・隊列適合（選択中の展開シナリオと脚質の噛み合い）
+  let algoPace = 50;
   const isHeavy = race.trackCond === "重" || race.trackCond === "不良";
   const pace = state.paceMode === "auto" ? (isHeavy ? "heavy_speed" : "middle_pace") : state.paceMode;
   if (pace === "slow_front" || pace === "heavy_speed") {
-    if (h.style === "逃げ") score += 16;
-    if (h.style === "先行") score += 12;
-    if (h.style === "差し") score -= 8;
-    if (h.style === "追込") score -= 14;
+    algoPace = h.style === "逃げ" ? 78 : h.style === "先行" ? 68 : h.style === "差し" ? 42 : 30;
   } else if (pace === "high_collapse" || pace === "outer_stretch") {
-    if (h.style === "差し" || h.style === "追込") score += 11;
-    if (h.style === "逃げ") score -= 10;
+    algoPace = h.style === "差し" ? 72 : h.style === "追込" ? 68 : h.style === "先行" ? 48 : 34;
+  } else if (pace === "inner_save") {
+    algoPace = (zone === "inner" ? 68 : 48) + (h.style === "先行" || h.style === "逃げ" ? 8 : 0);
   }
 
-  score += (bias.styleBonus[h.style] || 0) * 0.5;
-  if (Number(h.weightDiff) <= -8) score -= 8;
-  if (Number(h.weightDiff) >= 4) score += 2;
-  score += (state.paddock[`${race.id}_${h.horseNo ?? h.num}`] || 0) * 4;
-  return Math.round(score * 10) / 10;
+  // Algo 3: 過去タイム・脚質学習一致度
+  const algoHistory = Math.max(0, Math.min(100, 50 + (bias.styleBonus[h.style] || 0)));
+
+  // Algo 4: 馬体・パドック評価（全頭同一の減点/加点ルール）
+  let algoCond = 50;
+  const wDiff = Number(h.weightDiff) || 0;
+  if (wDiff <= -10) algoCond -= 18;
+  else if (wDiff <= -6) algoCond -= 8;
+  else if (wDiff >= 12) algoCond -= 10;
+  else if (wDiff >= 2 && wDiff <= 8) algoCond += 6;
+  algoCond += (state.paddock[`${race.id}_${h.horseNo ?? h.num}`] || 0) * 10;
+  algoCond = Math.max(0, Math.min(100, algoCond));
+
+  // 4アルゴリズムの等重みアンサンブル（公平ベース）
+  const total = Math.round(((algoGate + algoPace + algoHistory + algoCond) / 4) * 10) / 10;
+  return {
+    total,
+    breakdown: { gate: algoGate, pace: algoPace, history: algoHistory, cond: algoCond }
+  };
 }
 
 function buildTickets(ranked, budget, style) {
@@ -455,11 +496,13 @@ function renderAll() {
   if (!race) return;
 
   const bias = computeConditionBias(race);
-  biasBadge.textContent = `${paceSelect.options[paceSelect.selectedIndex].text}（同条件${bias.count}走学習）`;
+  biasBadge.textContent = `4algo公平評価（同条件${bias.count}走）`;
 
-  const active = (race.horses || []).filter(h => !(h.cancelled || h.scratched)).map(h => ({
-    ...h, horseNo: h.horseNo ?? h.num, score: calcScore(h, race, bias)
-  }));
+  const active = (race.horses || []).filter(h => !(h.cancelled || h.scratched)).map(h => {
+    const horseNo = h.horseNo ?? h.num;
+    const evalRes = calcMultiAlgoScore(h, race, bias);
+    return { ...h, horseNo, score: evalRes.total, breakdown: evalRes.breakdown };
+  });
   const ranked = [...active].sort((a, b) => b.score - a.score);
   const marks = ["◎", "○", "▲", "☆"];
   const markCls = ["m-hon", "m-tai", "m-tan", "m-ana"];
@@ -471,13 +514,15 @@ function renderAll() {
   for (const h of list) {
     const m = markMap.get(h.horseNo);
     const pVal = state.paddock[`${race.id}_${h.horseNo}`] || 0;
+    const bd = h.breakdown;
     const div = document.createElement("div");
     div.className = "horse-card";
     div.innerHTML = `
       <div>${m ? `<span class="mark ${m.cls}">${m.mark}</span>` : `<span class="pill">${h.horseNo}</span>`}</div>
       <div>
         <strong>${h.horseNo}番 ${h.name}</strong>
-        <div class="horse-meta">${h.gate}枠 / ${h.style || "-"} / ${h.popularity ?? h.pop ?? "-"}人気 / ${h.odds ?? "-"}倍 / 馬体${(h.weightDiff ?? 0) >= 0 ? "+" : ""}${h.weightDiff ?? 0}</div>
+        <div class="horse-meta">${h.gate}枠 / <strong>${h.style || "-"}</strong> / 参考:${h.popularity ?? h.pop ?? "-"}人気(${h.odds ?? "-"}倍) / 馬体${(h.weightDiff ?? 0) >= 0 ? "+" : ""}${h.weightDiff ?? 0}</div>
+        <div class="algo-sub">枠:${bd.gate} 隊列:${bd.pace} 学習:${bd.history} 馬体:${bd.cond}</div>
       </div>
       <div class="score-box">
         <div class="score-num">${h.score}</div>
@@ -506,7 +551,7 @@ function renderAll() {
     for (const h of hs) {
       const chip = document.createElement("button");
       chip.type = "button"; chip.className = "lane-chip";
-      chip.textContent = `${h.horseNo}番 ${h.name} (${h.odds ?? "-"}倍)`;
+      chip.textContent = `${h.horseNo}番 ${h.name} (枠${h.gate})`;
       chip.addEventListener("click", () => {
         h.style = STYLES[(STYLES.indexOf(h.style || "先行") + 1) % STYLES.length];
         renderAll();
@@ -520,7 +565,7 @@ function renderAll() {
   statTimeDelta.textContent = bias.avgSec ? `平均 ${bias.avgSec.toFixed(1)}s` : "データなし";
   statInvest.textContent = `¥${state.totalInvest.toLocaleString()}`;
   statRoi.textContent = state.totalInvest ? `${Math.round((state.totalReturn / state.totalInvest) * 100)}%` : "0%";
-  learnedBiasSummary.textContent = `同条件脚質補正: 逃げ${bias.styleBonus.逃げ >= 0 ? "+" : ""}${bias.styleBonus.逃げ} / 先行${bias.styleBonus.先行 >= 0 ? "+" : ""}${bias.styleBonus.先行} / 差し${bias.styleBonus.差し >= 0 ? "+" : ""}${bias.styleBonus.差し} / 追込${bias.styleBonus.追込 >= 0 ? "+" : ""}${bias.styleBonus.追込}`;
+  learnedBiasSummary.textContent = `同条件脚質補正: 逃げ${bias.styleBonus.逃げ >= 0 ? "+" : ""}${bias.styleBonus.逃げ} / 先行${bias.styleBonus.先行 >= 0 ? "+" : ""}${bias.styleBonus.先行} / 差し${bias.styleBonus.差し >= 0 ? "+" : ""}${bias.styleBonus.差し} / 追込${bias.styleBonus.追込 >= 0 ? "+" : ""}${bias.styleBonus.追込} ｜ 枠補正: 内${bias.gateBonus.inner} 中${bias.gateBonus.mid} 外${bias.gateBonus.outer}`;
 
   historyList.innerHTML = state.allHistory.slice(-12).reverse().map(h => {
     const topStr = (h.top3 || []).map(t => `${t.horseNo}(${t.style || "-"})`).join("-");
@@ -528,18 +573,79 @@ function renderAll() {
   }).join("");
 }
 
-async function fetchRacesJson() {
+async function callGemini(prompt) {
+  saveSaved();
+  const url = `${state.apiEndpoint}?key=${encodeURIComponent(state.apiKey)}`;
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+  });
+  const json = await res.json();
+  return json?.candidates?.[0]?.content?.parts?.[0]?.text || JSON.stringify(json, null, 2);
+}
+
+function applyPasteToRace() {
+  const raw = pasteInput.value.trim();
+  if (!raw) return null;
+  let horses = parseYahooBlockText(raw);
+  if (horses.length === 0) {
+    const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    horses = lines.map((line, idx) => {
+      const p = line.split(/[\t\s]+/);
+      return { gate: Number(p[0]) || "-", horseNo: Number(p[1]) || idx + 1, name: p[2] || line, style: p[3] || "先行", popularity: p[4] || "-", odds: Number(p[5]) || 10, weightDiff: 0 };
+    });
+  }
+  const condMatch = raw.match(/(芝|ダート)\s*(\d{3,4})m?\s*(良|稍重|重|不良)?/);
+  const r = {
+    id: "paste_" + Date.now(), venue: "Yahoo貼付", raceNum: "11R",
+    surface: condMatch?.[1] || "芝", distance: condMatch?.[2] || "2200",
+    trackCond: condMatch?.[3] || "良", horses
+  };
+  state.races.unshift(r);
+  state.currentRaceId = r.id;
+  state.sortMode = "score";
+  jsonStatus.textContent = `Yahoo出馬表を読込完了（${horses.length}頭）`;
+  renderAll();
+  return r;
+}
+
+async function parseAndAiStyle() {
+  const race = applyPasteToRace() || state.races.find(r => r.id === state.currentRaceId);
+  if (!race) return;
+  saveSaved();
+  if (!state.apiEndpoint || !state.apiKey) {
+    styleAiStatus.textContent = "API未設定のため4アルゴリズム公平評価＋仮脚質を適用しました。";
+    return;
+  }
+  styleAiStatus.textContent = "AIで各馬の脚質・過去データ/枠順傾向を判定中...";
+  const prompt = [
+    "全馬を公平に扱い、過去の競走成績・枠順有利不利・騎手隊列から脚質(逃げ/先行/差し/追込)と展開scenarioIdを推定しJSONのみ返してください。",
+    '形式: {"scenarioId":"middle_pace","styles":{"1":"先行","7":"逃げ"}}',
+    ...(race.horses || []).map(h => `${h.horseNo}番 ${h.name} (${h.gate}枠, 騎手:${h.jockey}, 馬体:${h.weightRaw || 0})`)
+  ].join("\n");
   try {
-    const res = await fetch("./races.json", { cache: "no-store" });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    state.races = Array.isArray(data.races) ? data.races : [];
-    state.currentRaceId = state.races[0]?.id || null;
-    jsonStatus.textContent = `races.json 読込完了（${state.races.length}レース / 更新: ${data.updatedAt || "不明"}）`;
-    renderAll();
+    const text = await callGemini(prompt);
+    const jsonMatch = text.match(/\{[\s\S]*\}/);
+    if (jsonMatch) {
+      const parsed = JSON.parse(jsonMatch[0]);
+      if (parsed.styles) {
+        for (const h of race.horses || []) {
+          const st = parsed.styles[String(h.horseNo)];
+          if (STYLES.includes(st)) h.style = st;
+        }
+      }
+      if (parsed.scenarioId && [...paceSelect.options].some(o => o.value === parsed.scenarioId)) {
+        state.paceMode = parsed.scenarioId;
+        paceSelect.value = parsed.scenarioId;
+      }
+      saveSaved(); renderAll();
+      styleAiStatus.textContent = "AI脚質・展開判定を反映しました（④隊列マップで微調整可）。";
+    } else {
+      styleAiStatus.textContent = "JSON抽出不可のため仮推定を維持しました。";
+    }
   } catch (err) {
-    jsonStatus.textContent = `races.json 未読込（貼付フォールバック利用可）: ${err.message}`;
-    renderAll();
+    styleAiStatus.textContent = `AI判定エラー: ${err.message}`;
   }
 }
 
@@ -551,75 +657,47 @@ async function runAiAnalysis() {
     aiOutput.textContent = "APIエンドポイントとAPIキーを入力して「保存」してください。";
     return;
   }
-  aiOutput.textContent = "AI見解を生成中...";
+  aiOutput.textContent = "4アルゴリズム＋過去データ/枠順で公平分析中...";
   const bias = computeConditionBias(race);
-  const recentSame = state.allHistory
-    .filter(h => h.venue === race.venue && h.surface === race.surface)
-    .slice(-5)
-    .map(h => `${h.raceNo}(${h.distance} ${h.condition} ${h.timeSec || "-"}): ${(h.top3 || []).map(t => t.style).join("/")}`);
+  const recentSame = state.allHistory.filter(h => h.venue === race.venue && h.surface === race.surface).slice(-5)
+    .map(h => `${h.raceNo}(${h.distance} ${h.condition} ${h.timeSec || "-"}): ${(h.top3 || []).map(t => `${t.horseNo}番${t.style}`).join("/")}`);
+
+  const lines = (race.horses || []).map(h => {
+    const ev = calcMultiAlgoScore(h, race, bias);
+    return `${h.horseNo}番 ${h.name} | 枠:${h.gate} | 脚質:${h.style} | 4algo:${ev.total}(枠${ev.breakdown.gate}/隊${ev.breakdown.pace}/学${ev.breakdown.history}/体${ev.breakdown.cond}) | 参考:${h.popularity ?? "-"}人気(${h.odds ?? "-"}倍)`;
+  });
 
   const prompt = [
     `レース: ${race.venue} ${race.raceNum} ${race.surface}${race.distance}m（${race.trackCond}）`,
     `軍資金: ${state.budget}円 / 買い方: ${ticketStyleSelect.options[ticketStyleSelect.selectedIndex].text} / 展開: ${paceSelect.options[paceSelect.selectedIndex].text}`,
-    `同条件学習(${bias.count}走): 平均${bias.avgSec ? bias.avgSec.toFixed(1) + "s" : "不明"} / 直近履歴: ${recentSame.join(" | ") || "なし"}`,
-    ...(race.horses || []).map(h => `${h.horseNo ?? h.num}番 ${h.name} (${h.style}, ${h.popularity ?? h.pop}人気, ${h.odds}倍)`),
-    "過去の走破タイム・展開傾向とトリガミ回避を踏まえ、印・見解・買い目金額を出力してください。"
+    `学習履歴(${bias.count}走): 平均${bias.avgSec ? bias.avgSec.toFixed(1) + "s" : "不明"} / 直近: ${recentSame.join(" | ") || "なし"}`,
+    "【重要指示】オッズや人気順を軸にせず、全馬を公平に評価してください。",
+    "1. 過去の競走実績・良い枠順の観点で全頭を調査・比較",
+    "2. 枠順/隊列/学習/馬体の4アルゴリズム結果を統合し、印(◎○▲☆)と理由を出力",
+    "3. 最後に資金配分付きの買い目を出力",
+    ...lines
   ].join("\n");
 
   try {
-    const url = `${state.apiEndpoint}?key=${encodeURIComponent(state.apiKey)}`;
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-    });
-    const json = await res.json();
-    aiOutput.textContent = json?.candidates?.[0]?.content?.parts?.[0]?.text || JSON.stringify(json, null, 2);
+    aiOutput.textContent = await callGemini(prompt);
   } catch (err) {
     aiOutput.textContent = `AI呼び出しエラー: ${err.message}`;
   }
 }
 
 [1, 2, 3, 4].forEach(n => document.getElementById(`goScreen${n}`).addEventListener("click", () => switchScreen(n)));
+document.querySelectorAll(".save-api-btn").forEach(btn => btn.addEventListener("click", () => { saveSaved(); alert("API設定を保存しました"); }));
 raceSelect.addEventListener("change", e => { state.currentRaceId = e.target.value; renderAll(); });
 reloadJsonBtn.addEventListener("click", fetchRacesJson);
 budgetInput.addEventListener("change", () => { saveSaved(); renderAll(); });
 ticketStyleSelect.addEventListener("change", () => { saveSaved(); renderAll(); });
 paceSelect.addEventListener("change", () => { saveSaved(); renderAll(); });
-saveApiBtn.addEventListener("click", () => { saveSaved(); alert("保存しました"); });
 runAiBtn.addEventListener("click", runAiAnalysis);
 sortScoreBtn.addEventListener("click", () => { state.sortMode = "score"; renderAll(); });
 sortNumBtn.addEventListener("click", () => { state.sortMode = "num"; renderAll(); });
 copyTicketBtn.addEventListener("click", () => navigator.clipboard?.writeText(ticketBox.innerText));
-
-parseBtn.addEventListener("click", () => {
-  const raw = pasteInput.value.trim();
-  if (!raw) return;
-
-  let horses = parseYahooBlockText(raw);
-  if (horses.length === 0) {
-    const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-    horses = lines.map((line, idx) => {
-      const p = line.split(/[\t\s]+/);
-      return {
-        gate: Number(p[0]) || "-", horseNo: Number(p[1]) || idx + 1, name: p[2] || line,
-        style: p[3] || "先行", popularity: p[4] || "-", odds: Number(p[5]) || 10, weightDiff: 0
-      };
-    });
-  }
-
-  const condMatch = raw.match(/(芝|ダート)\s*(\d{3,4})m?\s*(良|稍重|重|不良)?/);
-  const r = {
-    id: "paste_" + Date.now(), venue: "Yahoo貼付", raceNum: "11R",
-    surface: condMatch?.[1] || "芝", distance: condMatch?.[2] || "2200",
-    trackCond: condMatch?.[3] || "良", horses
-  };
-  state.races.unshift(r);
-  state.currentRaceId = r.id;
-  state.sortMode = "num";
-  jsonStatus.textContent = `Yahoo出馬表を読込完了（${horses.length}頭・馬番順表示）`;
-  renderAll();
-});
+parseBtn.addEventListener("click", applyPasteToRace);
+parseAndAiStyleBtn.addEventListener("click", parseAndAiStyle);
 
 saveResultBtn.addEventListener("click", () => {
   const race = state.races.find(r => r.id === state.currentRaceId);
@@ -636,10 +714,8 @@ saveResultBtn.addEventListener("click", () => {
     scenarioLabel: paceSelect.options[paceSelect.selectedIndex].text,
     top3, note: resNote.value.trim() || `${paceSelect.options[paceSelect.selectedIndex].text} で学習保存`
   };
-  state.userHistory.push(entry);
-  state.allHistory.push(entry);
-  state.totalInvest += Number(state.budget) || 0;
-  state.totalReturn += Number(resPayout.value) || 0;
+  state.userHistory.push(entry); state.allHistory.push(entry);
+  state.totalInvest += Number(state.budget) || 0; state.totalReturn += Number(resPayout.value) || 0;
   saveSaved(); renderAll();
 });
 
@@ -650,8 +726,7 @@ importJsonFile.addEventListener("change", async e => {
   const imported = Array.isArray(data.allHistory) ? data.allHistory : (Array.isArray(data.userHistory) ? data.userHistory : []);
   const map = new Map(state.allHistory.map(x => [x.id, x]));
   for (const item of imported) map.set(item.id || ("imp-" + Math.random()), item);
-  state.allHistory = [...map.values()];
-  state.userHistory = state.allHistory.filter(x => !x.isBuiltin);
+  state.allHistory = [...map.values()]; state.userHistory = state.allHistory.filter(x => !x.isBuiltin);
   if (data.paceScenario) { state.paceMode = data.paceScenario; paceSelect.value = data.paceScenario; }
   if (data.meta && Array.isArray(data.horses)) {
     const r = {
@@ -679,6 +754,21 @@ exportJsonBtn.addEventListener("click", () => {
   a.download = `keiba_algo_pro_${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
 });
+
+async function fetchRacesJson() {
+  try {
+    const res = await fetch("./races.json", { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    state.races = Array.isArray(data.races) ? data.races : [];
+    state.currentRaceId = state.races[0]?.id || null;
+    jsonStatus.textContent = `races.json 読込完了（${state.races.length}レース / 更新: ${data.updatedAt || "不明"}）`;
+    renderAll();
+  } catch (err) {
+    jsonStatus.textContent = `races.json 未読込（貼付フォールバック利用可）: ${err.message}`;
+    renderAll();
+  }
+}
 
 loadSaved();
 fetchRacesJson();
